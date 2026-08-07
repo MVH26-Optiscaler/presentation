@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{site.title}}</title>
+<meta name="description" content="{{site.description}}">
+<style>
+{{{css}}}
+</style>
+<script>
+/* Applied before first paint so a stored theme does not flash the other one. */
+try { var t = localStorage.getItem("theme");
+      if (t && t !== "auto") document.documentElement.setAttribute("data-theme", t); }
+catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="shell">
+  <nav class="toc" aria-label="Sections">
+    <p class="toc__eyebrow">{{site.eyebrow}}</p>
+    <ol class="toc__list">
+      {{#nav}}
+      <li><a href="#{{id}}" data-toc-link="{{id}}">{{nav}}</a></li>
+      {{/nav}}
+    </ol>
+    <button class="theme" type="button" data-theme-toggle aria-label="Switch colour theme">
+      <span class="theme__dot" aria-hidden="true"></span><span data-theme-label>Auto</span>
+    </button>
+  </nav>
+
+  <main id="main">
+    <header class="masthead">
+      <p class="masthead__eyebrow">{{site.eyebrow}}</p>
+      <h1>{{site.title}}</h1>
+      {{#site.subtitle}}<p class="masthead__sub">{{.}}</p>{{/site.subtitle}}
+      <p class="masthead__meta">{{site.byline}}{{#site.date}} &middot; {{.}}{{/site.date}}</p>
+    </header>
+
+    {{{body}}}
+
+    <footer class="colophon">
+      <p>{{site.colophon}}</p>
+    </footer>
+  </main>
+</div>
+
+<script>
+{{{js}}}
+</script>
+</body>
+</html>

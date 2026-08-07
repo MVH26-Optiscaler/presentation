@@ -1,0 +1,91 @@
+# Everything the build needs that isn't prose.  Edit freely: the scenes and
+# crops listed here are the only images that get processed, so adding a scene
+# costs a rebuild of just that scene.
+
+site:
+  eyebrow: "Q2RTX · Neural upscaling"
+  title: "Running a super-resolution network on the NPU in Quake II RTX"
+  subtitle: >-
+    Replacing FSR 1.0 and temporal upsampling with QuickSRNet Large,
+    quantized to 8 bits and dispatched to a Hexagon NPU once per frame.
+  description: >-
+    How a QuickSRNet Large super-resolution model was adapted, quantized and
+    integrated into the Quake II RTX path tracer, and how it compares against
+    FSR 1.0 and TAAU at matched render cost.
+  byline: "Michael Pollind"
+  date: "August 2026"
+  colophon: >-
+    Comparison frames captured with the upscaler_compare.cfg sweep in Q2RTX,
+    all at display resolution so they diff directly against each other.
+
+images:
+  source_root: q2_images
+  view_width: 1600      # what a full-frame figure shows
+  view_quality: 82
+  crop_quality: 92      # crops are never resampled, so encode them well
+  hires_width: 2560     # native; only the loupe ever samples this
+  hires_quality: 80
+
+# Keys match the filenames the capture sweep writes.  `short` is what goes in
+# the corner tag on a figure, so keep it to a couple of words.
+variants:
+  0_native_100:
+    label: "Native, no upscaling"
+    short: "Native"
+  1_taau_50:
+    label: "TAAU from 50% render"
+    short: "TAAU 2x"
+  2_fsr_50:
+    label: "FSR 1.0 from 50% render"
+    short: "FSR 2x"
+  3_ai_2x_taa:
+    label: "QuickSRNet 2x, TAA on"
+    short: "AI 2x"
+  4_ai_2x_notaa:
+    label: "QuickSRNet 2x, TAA off"
+    short: "AI 2x, no TAA"
+  5_taau_25:
+    label: "TAAU from 25% render"
+    short: "TAAU 4x"
+  6_fsr_25:
+    label: "FSR 1.0 from 25% render"
+    short: "FSR 4x"
+  7_ai_4x_taa:
+    label: "QuickSRNet 4x, TAA on"
+    short: "AI 4x"
+  8_ai_4x_notaa:
+    label: "QuickSRNet 4x, TAA off"
+    short: "AI 4x, no TAA"
+
+# Crop rectangles are [x, y, w, h] in native pixels of the 2560x1494 capture.
+# They were chosen by scoring 768x768 windows on how much the 25%-render
+# baselines disagree with native, so they sit where the upscaler choice
+# actually shows rather than wherever looked nice.
+scenes:
+  base1_3:
+    dir: 2026-08-06_17.46_base1_3
+    title: "base1 — outer base, installation sign"
+    crops:
+      sign: [900, 40, 768, 768]
+      lamp: [60, 300, 768, 768]
+
+  city2_4:
+    dir: 2026-08-06_17.53_city2_4
+    title: "city2 — lower palace, console bank"
+    crops:
+      console: [560, 440, 768, 768]
+      arch: [1750, 640, 768, 768]
+
+  space_7:
+    dir: 2026-08-06_18.12_space_7
+    title: "space — dark corridor, strip lighting"
+    crops:
+      grating: [880, 600, 768, 768]
+      vents: [1640, 300, 768, 768]
+
+  train_11:
+    dir: 2026-08-06_18.32_train_11
+    title: "train — red corridor, hazard markings"
+    crops:
+      corridor: [820, 340, 768, 768]
+      lamp: [100, 330, 768, 768]

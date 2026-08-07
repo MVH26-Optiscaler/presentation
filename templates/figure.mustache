@@ -1,0 +1,10 @@
+<figure class="fig{{#pixelated}} fig--pixelated{{/pixelated}}" id="{{id}}">
+  <div class="compare compare--single" data-zoom="{{zoom}}"{{#loupe}} data-loupe{{/loupe}}>
+    <div class="compare__stage">
+      <img class="compare__img compare__img--b" src="{{image.url}}" alt="{{image.label}} &mdash; {{scene_title}}"
+           width="{{width}}" height="{{height}}" loading="lazy" decoding="async" data-loupe-src="{{image.loupe_url}}">
+      <span class="tag tag--a">{{image.short}}</span>
+    </div>
+  </div>
+  {{#has_caption}}<figcaption>{{{caption}}}</figcaption>{{/has_caption}}
+</figure>

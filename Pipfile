@@ -1,0 +1,17 @@
+[[source]]
+name = "pypi"
+url = "https://pypi.org/simple"
+verify_ssl = true
+
+[packages]
+chevron = "*"
+markdown = "*"
+pyyaml = "*"
+pillow = "*"
+
+[requires]
+python_version = "3.12"
+
+[scripts]
+build = "python build.py"
+serve = "python build.py --serve"
