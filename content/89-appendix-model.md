@@ -3,6 +3,7 @@ id: model
 title: The model
 nav: The model
 lead: QuickSRNet Large — small, boring, and quantizes well. All three matter more than peak quality.
+appendix: true
 ---
 
 From Qualcomm's AI Hub zoo: 64 channels, 11 intermediate 3x3 convolutions, a final `PixelShuffle`,
@@ -14,7 +15,11 @@ and every op is one the Hexagon NPU already implements.
 **It has never seen a path-traced frame.**
 
 **Quantized** to int8 afterwards, not during — 1.75 MB down to **0.47 MB**. **Per-channel weights
-are worth 5.3 dB** over per-tensor; no other setting moved the number.
+are worth 5.3 dB** over per-tensor; no other setting moved the number. The same flag decided Arm NSS
+on the phone, where per-tensor collapsed one output head to 0.26 correlation while the other still
+read 0.996 — **one healthy metric proves nothing.**
+
+### Two edits, neither of them training
 
 **Widened to RGBA.** The export routes alpha *around* the network in unquantized ops, which QNN HTP
 rejects outright — error **3110**, no session at all. Fixed by widening the convolutions feeding

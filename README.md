@@ -1,7 +1,43 @@
-# Q2RTX upscaler write-up
+# Enabling ML upscaling to improve video game runtime performance and image quality on Snapdragon devices
 
-A single self-contained HTML slide deck about running QuickSRNet Large on the Hexagon
-NPU in Quake II RTX, built from Markdown by Mustache templates.
+Render fewer pixels, reconstruct the rest with a quantized neural network — and run that
+network on the one engine that is otherwise idle while you play. A 0.47 MB int8
+super-resolution model, dispatched to the Hexagon NPU once per frame, in a path tracer
+whose source we own, in shipped games we do not, and on a phone running them under wine.
+
+**Three engines, three jobs.** The point of the work is the separation: reconstruction
+moves off the engine that is already the bottleneck.
+
+| Engine | What it does | Cost |
+|---|---|---|
+| **Adreno GPU** | Draws the frame at a reduced render extent (`display / scale`), then a 1:1 blit of the network's output. Nothing else — both pack and unpack compute shaders were deleted. | **Zero GPU compute budget** for the upscale itself. The GPU-side baselines it replaces are FSR 1.0 (two compute passes) and FSR 3.1.5. |
+| **Hexagon NPU** | The whole upscale: one inference per frame, whole frame, `[1, H, W, 4]` NHWC RGBA, int8 on the HTP at `high_performance`. | QuickSRNet 2x, and **2.33 ms** for Arm NSS on a Galaxy S25 Ultra — off the critical path entirely, because it is a separate unit. |
+| **CPU (Oryon)** | Orchestration only: the ONNX Runtime session, the one-frame-deep pipelining, and — on Windows-on-ARM — a native-ARM64 sidecar process, because a pure-ARM64 QNN DLL cannot load into an emulated x64 game. | The CPU waits on a fence the *previous* submit already signalled, so the queue never drains. |
+
+**Measured, Firmament at 960x600 → 1920x1200 on a Snapdragon X Elite:** FSR 3.1.5 on the
+Adreno GPU is **23.48 ms / 42.6 fps**; QuickSRNet 2x on the NPU is **18.20 ms / 55.0 fps**.
+The upscale is no longer competing with the frame it upscales.
+
+## The submission
+
+The work the deck describes is spread across
+[**MVH26-Optiscaler**](https://github.com/MVH26-Optiscaler). Both game forks have their
+work on a `presentation` branch, which is what those links open.
+
+| Repository | What it is |
+|---|---|
+| [Q2RTX](https://github.com/MVH26-Optiscaler/Q2RTX/tree/presentation) | Fork of NVIDIA's Quake II RTX. The NPU upscaler itself: ONNX Runtime on the QNN HTP backend, pipelined one frame deep behind the renderer, selected by a menu cvar. |
+| [OptiScaler](https://github.com/MVH26-Optiscaler/OptiScaler/tree/presentation) | Fork of OptiScaler with an ONNX Runtime backend, so the same 8-bit graph replaces the upscaler in any game that ships DLSS, FSR or XeSS. `ort-server` / `ort-client` are the native-ARM64 sidecar and its transport — a pure-ARM64 QNN DLL cannot load into an emulated x64 game. |
+| [quicksrnetlarge-traning](https://github.com/MVH26-Optiscaler/quicksrnetlarge-traning) | Training, quantization and export for QuickSRNet Large — DIV2K, int8 per-channel post-training, and the graph surgery that widens it to RGBA and frees H and W. |
+| [xess-shim](https://github.com/MVH26-Optiscaler/xess-shim) | The Snapdragon interception point one layer lower: a drop-in `libxess.dll` that takes the game's G-buffer under wine and hands it to an upscaler of our choosing. |
+| [nss-npu](https://github.com/MVH26-Optiscaler/nss-npu) | Arm NSS rebuilt from PyTorch weights to ONNX and put on the Hexagon HTP of a Galaxy S25 Ultra — 2.3 ms per frame, validated at 0.9994 correlation against Arm's reference tensors. |
+| [GameNative](https://github.com/MVH26-Optiscaler/GameNative) | Where it goes next: the Windows game library running natively-fast on Snapdragon, with NPU reconstruction in the compositor rather than bolted onto each title. |
+| [presentation](https://github.com/MVH26-Optiscaler/presentation) | This repository — the deck below. |
+
+---
+
+The rest of this README is about *this* repository: a single self-contained HTML slide
+deck, built from Markdown by Mustache templates.
 
 ## Build
 
@@ -89,9 +125,11 @@ time, and `templates/*.mustache` for the page structure.
 
 ## Presenting it
 
-The talk is cut for **five minutes**: 7 slides including the title and colophon, so roughly
-forty-five seconds each — the explorer on the results slide is meant to absorb more than that. Everything held back for questions is in the appendix behind the
-colophon — that is where the detail went, not the bin, so keep it that way when editing.
+The talk is cut for **five minutes**: 8 slides including the title and colophon. The two
+comparison slides carry it — the explorer and the OptiScaler A/B are meant to absorb far more
+than an even split, and the premise, the model and the integration are narrated over them
+rather than given slides of their own. All three are in the appendix behind the colophon —
+that is where the detail went, not the bin, so keep it that way when editing.
 
 | Key | |
 |---|---|

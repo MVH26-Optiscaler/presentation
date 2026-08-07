@@ -3,6 +3,7 @@ id: premise
 title: The premise
 nav: The premise
 lead: Path tracing costs what it costs per pixel. The cheapest way to buy frames is to render fewer of them and reconstruct the rest.
+appendix: true
 ---
 
 There is no cheap detail knob: the lighting *is* the expensive part, so the only real lever is

@@ -3,20 +3,19 @@
 # costs a rebuild of just that scene.
 
 site:
-  eyebrow: "Q2RTX · Neural upscaling"
-  title: "Running a super-resolution network on the NPU in Quake II RTX"
-  subtitle: >-
-    Replacing FSR 1.0 and temporal upsampling with QuickSRNet Large,
-    quantized to 8 bits and dispatched to a Hexagon NPU once per frame.
+  eyebrow: "NPU upscaling"
+  title: "Neural upscaling on the NPU"
+  # No subtitle on the title slide -- the title carries it.  The template omits
+  # the line entirely when this key is absent.
   description: >-
-    How a QuickSRNet Large super-resolution model was adapted, quantized and
-    integrated into the Quake II RTX path tracer, and how it compares against
-    FSR 1.0 and TAAU at matched render cost.
+    Running quantized super-resolution networks on Qualcomm's Hexagon NPU:
+    QuickSRNet Large in the Quake II RTX path tracer, the same graph in front
+    of shipped games through OptiScaler, and Arm NSS on a Galaxy S25 Ultra.
   byline: "Michael Pollind"
   date: "August 2026"
   colophon: >-
-    Comparison frames captured with the upscaler_compare.cfg sweep in Q2RTX,
-    all at display resolution so they diff directly against each other.
+    Q2RTX comparison frames captured with the upscaler_compare.cfg sweep, all
+    at display resolution so they diff directly against each other.
 
 images:
   source_root: q2_images
@@ -56,6 +55,15 @@ variants:
   8_ai_4x_notaa:
     label: "QuickSRNet 4x, TAA off"
     short: "AI 4x, no TAA"
+
+  # Not Q2RTX: the OptiScaler shots, where the comparison is against the
+  # upscaler the game would otherwise have used on its own GPU.
+  9_opti_npu_2x:
+    label: "QuickSRNet 2x on the Hexagon NPU, through OptiScaler"
+    short: "NPU 2x"
+  10_opti_fsr_2x:
+    label: "FSR 3.1.5 on the Adreno GPU, through OptiScaler"
+    short: "FSR 3.1"
 
 # The pairings the explorer's second picker offers, in order.  Every variant
 # named here is encoded for every view the explorer lists, so a pair is not
@@ -122,3 +130,11 @@ scenes:
     crops:
       corridor: [820, 340, 768, 768]
       lamp: [100, 330, 768, 768]
+
+  # A different game entirely, captured through OptiScaler at 1920x1200 rather
+  # than the 2560x1494 sweep -- so no crops, and the explorer skips it (it has
+  # none of the nine Q2RTX variants).
+  firmament:
+    short: "Firmament"
+    dir: 2026-08-07_11.24_firmament
+    title: "Firmament — the Keeper's workshop"
