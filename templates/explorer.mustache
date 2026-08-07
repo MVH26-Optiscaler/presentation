@@ -1,0 +1,34 @@
+<figure class="fig fig--explorer{{#pixelated}} fig--pixelated{{/pixelated}}" id="{{id}}" data-explorer>
+  <div class="picker">
+    <label class="picker__field">
+      <span class="picker__label">Scene</span>
+      <select class="picker__select" data-explorer-view>
+        {{#views}}<option value="{{id}}">{{label}}</option>{{/views}}
+      </select>
+    </label>
+    <label class="picker__field">
+      <span class="picker__label">Comparison</span>
+      <select class="picker__select" data-explorer-pair>
+        {{#pairs}}<option value="{{label}}">{{label}}</option>{{/pairs}}
+      </select>
+    </label>
+  </div>
+  <div class="compare" data-compare data-split="{{split}}" data-zoom="{{zoom}}"{{#loupe}} data-loupe{{/loupe}}>
+    <div class="compare__stage">
+      <img class="compare__img compare__img--b" src="{{right.url}}" alt="{{right.label}} &mdash; {{scene_title}}"
+           width="{{width}}" height="{{height}}" decoding="async" data-loupe-src="{{right.loupe_url}}">
+      <img class="compare__img compare__img--a" src="{{left.url}}" alt="{{left.label}} &mdash; {{scene_title}}"
+           width="{{width}}" height="{{height}}" decoding="async" data-loupe-src="{{left.loupe_url}}">
+      <button class="tag tag--a" type="button" data-snap="0">{{left.short}}</button>
+      <button class="tag tag--b" type="button" data-snap="100">{{right.short}}</button>
+      {{#loupe}}{{> loupe_toggle}}{{/loupe}}
+      <button class="compare__handle" type="button" role="slider" aria-orientation="vertical"
+              aria-label="Reveal {{left.label}} against {{right.label}}"
+              aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{split}}">
+        <span class="compare__grip" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+  {{#has_caption}}<figcaption>{{{caption}}}</figcaption>{{/has_caption}}
+  <script type="application/json" data-explorer-data>{{{payload}}}</script>
+</figure>

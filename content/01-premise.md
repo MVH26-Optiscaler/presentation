@@ -5,22 +5,17 @@ nav: The premise
 lead: Path tracing costs what it costs per pixel. The cheapest way to buy frames is to render fewer of them and reconstruct the rest.
 ---
 
-Quake II RTX renders every frame by tracing rays. The cost scales with pixels, near
-enough linearly, and unlike a rasteriser there is no cheap detail knob to turn — the
-lighting *is* the expensive part. So the practical lever is resolution: render at half
-or a quarter of the display, then reconstruct the missing pixels.
+There is no cheap detail knob: the lighting *is* the expensive part, so the only real lever is
+resolution.
 
-Q2RTX already shipped two ways of doing that, both hand-written filters. The question
-this work asks is what a small neural network does instead, and whether it can be made
-to run at all on hardware that is already in the machine but sitting idle — the NPU.
+**Q2RTX already does this twice, by hand:**
 
-The answer is yes, at a cost: the model is 460 KB, runs entirely on the Hexagon NPU
-once per frame, and never touches the GPU's compute budget. Getting there took more
-graph surgery than training.
+- **TAAU**, temporal — the existing TAA pass fed a smaller render. Near native standing still; moving, whatever its rejection heuristic throws out falls back to one low-res frame.
+- **FSR 1.0**, spatial — two compute passes, EASU then RCAS. No history, no motion vectors, nothing to reject.
 
-::: compare scene=base1_3 left=6_fsr_25 right=7_ai_4x_taa
-Both frames were rendered at a quarter of the display's width and height, then
-upscaled 4x to fill it. **Left:** AMD FSR 1.0. **Right:** QuickSRNet Large on the NPU.
-Drag the handle; hover anywhere to magnify. The differences are small at this size,
-which is the point — the rest of this page is mostly at 1:1.
-:::
+Neither is strictly better than the other, which is what makes them a useful pair to measure
+against. So: what does a small neural net do instead — and can it run on the NPU, hardware
+already in the machine and sitting idle?
+
+**Answer: yes.** 460 KB model, 8-bit, entirely on the Hexagon NPU, once per frame, zero GPU compute
+budget. **Getting there took more graph surgery than training** — which is most of what follows.

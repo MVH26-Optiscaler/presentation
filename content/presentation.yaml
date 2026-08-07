@@ -57,12 +57,42 @@ variants:
     label: "QuickSRNet 4x, TAA off"
     short: "AI 4x, no TAA"
 
+# The pairings the explorer's second picker offers, in order.  Every variant
+# named here is encoded for every view the explorer lists, so a pair is not
+# free -- but only the pairing on screen is ever fetched.
+comparisons:
+  - label: "FSR 1.0 vs QuickSRNet — 4x"
+    left: 6_fsr_25
+    right: 7_ai_4x_taa
+  - label: "TAAU vs QuickSRNet — 4x"
+    left: 5_taau_25
+    right: 7_ai_4x_taa
+  - label: "Native vs QuickSRNet — 4x"
+    left: 0_native_100
+    right: 7_ai_4x_taa
+  - label: "TAA off vs on — 4x"
+    left: 8_ai_4x_notaa
+    right: 7_ai_4x_taa
+  - label: "FSR 1.0 vs QuickSRNet — 2x"
+    left: 2_fsr_50
+    right: 3_ai_2x_taa
+  - label: "TAAU vs QuickSRNet — 2x"
+    left: 1_taau_50
+    right: 3_ai_2x_taa
+  - label: "Native vs QuickSRNet — 2x"
+    left: 0_native_100
+    right: 3_ai_2x_taa
+  - label: "TAA off vs on — 2x"
+    left: 4_ai_2x_notaa
+    right: 3_ai_2x_taa
+
 # Crop rectangles are [x, y, w, h] in native pixels of the 2560x1494 capture.
 # They were chosen by scoring 768x768 windows on how much the 25%-render
 # baselines disagree with native, so they sit where the upscaler choice
 # actually shows rather than wherever looked nice.
 scenes:
   base1_3:
+    short: "base1"
     dir: 2026-08-06_17.46_base1_3
     title: "base1 — outer base, installation sign"
     crops:
@@ -70,6 +100,7 @@ scenes:
       lamp: [60, 300, 768, 768]
 
   city2_4:
+    short: "city2"
     dir: 2026-08-06_17.53_city2_4
     title: "city2 — lower palace, console bank"
     crops:
@@ -77,6 +108,7 @@ scenes:
       arch: [1750, 640, 768, 768]
 
   space_7:
+    short: "space"
     dir: 2026-08-06_18.12_space_7
     title: "space — dark corridor, strip lighting"
     crops:
@@ -84,6 +116,7 @@ scenes:
       vents: [1640, 300, 768, 768]
 
   train_11:
+    short: "train"
     dir: 2026-08-06_18.32_train_11
     title: "train — red corridor, hazard markings"
     crops:

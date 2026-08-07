@@ -1,0 +1,27 @@
+<section class="slide{{#is_title}} slide--title{{/is_title}}{{#is_end}} slide--end{{/is_end}}{{#is_figure}} slide--figure{{/is_figure}}{{#is_appendix}} slide--appendix{{/is_appendix}}"
+         id="{{id}}" data-slide="{{n}}" data-num="{{num}}" data-section="{{section_id}}"{{#is_appendix}} data-appendix{{/is_appendix}}
+         role="group" aria-roledescription="slide" aria-label="Slide {{n}} of {{total}}">
+  <div class="slide__inner prose">
+{{#is_title}}
+    <p class="slide__eyebrow">{{site.eyebrow}}</p>
+    <h1 class="slide__h1">{{site.title}}</h1>
+    {{#site.subtitle}}<p class="slide__sub">{{.}}</p>{{/site.subtitle}}
+    <p class="slide__meta">{{site.byline}}{{#site.date}} &middot; {{.}}{{/site.date}}</p>
+    <p class="slide__hint" aria-hidden="true">Arrow keys or space to advance &middot; <kbd>O</kbd> for the outline</p>
+{{/is_title}}
+{{#is_end}}
+    <p class="slide__eyebrow">Colophon</p>
+    <p class="slide__colophon">{{site.colophon}}</p>
+{{/is_end}}
+{{#is_content}}
+    <header class="slide__head">
+      {{#has_eyebrow}}<p class="slide__eyebrow">{{{eyebrow}}}</p>{{/has_eyebrow}}
+      {{#has_title}}<h2 class="slide__title">{{{title}}}</h2>{{/has_title}}
+      {{#has_lead}}<p class="lead">{{{lead}}}</p>{{/has_lead}}
+    </header>
+    <div class="slide__body">
+{{{html}}}
+    </div>
+{{/is_content}}
+  </div>
+</section>

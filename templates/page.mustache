@@ -16,35 +16,43 @@ catch (e) {}
 </script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#deck">Skip to content</a>
 
-<div class="shell">
-  <nav class="toc" aria-label="Sections">
-    <p class="toc__eyebrow">{{site.eyebrow}}</p>
-    <ol class="toc__list">
-      {{#nav}}
-      <li><a href="#{{id}}" data-toc-link="{{id}}">{{nav}}</a></li>
-      {{/nav}}
-    </ol>
-    <button class="theme" type="button" data-theme-toggle aria-label="Switch colour theme">
-      <span class="theme__dot" aria-hidden="true"></span><span data-theme-label>Auto</span>
-    </button>
-  </nav>
+<main class="deck" id="deck" data-count="{{count}}" data-talk-count="{{talk_count}}">
+{{{body}}}
+</main>
 
-  <main id="main">
-    <header class="masthead">
-      <p class="masthead__eyebrow">{{site.eyebrow}}</p>
-      <h1>{{site.title}}</h1>
-      {{#site.subtitle}}<p class="masthead__sub">{{.}}</p>{{/site.subtitle}}
-      <p class="masthead__meta">{{site.byline}}{{#site.date}} &middot; {{.}}{{/site.date}}</p>
-    </header>
+<div class="chrome" role="toolbar" aria-label="Slide controls" data-chrome>
+  <div class="progress" aria-hidden="true"><span class="progress__bar" data-progress></span></div>
+  <button class="chrome__btn" type="button" data-nav="prev" aria-label="Previous slide">&#8592;</button>
+  <button class="chrome__btn" type="button" data-nav="next" aria-label="Next slide">&#8594;</button>
+  <p class="chrome__count"><span data-current>1</span><span class="chrome__sep">/</span><span class="chrome__total">{{talk_count}}</span></p>
+  <button class="chrome__btn chrome__btn--wide" type="button" data-outline-open aria-expanded="false">Outline</button>
+  <button class="chrome__btn chrome__btn--wide" type="button" data-theme-toggle aria-label="Switch colour theme">
+    <span class="theme__dot" aria-hidden="true"></span><span data-theme-label>Auto</span>
+  </button>
+</div>
 
-    {{{body}}}
-
-    <footer class="colophon">
-      <p>{{site.colophon}}</p>
-    </footer>
-  </main>
+<div class="outline" data-outline hidden>
+  <div class="outline__panel" role="dialog" aria-modal="true" aria-label="Jump to a slide">
+    <div class="outline__head">
+      <p class="outline__eyebrow">{{site.eyebrow}}</p>
+      <button class="outline__close" type="button" data-outline-close aria-label="Close outline">&times;</button>
+    </div>
+    <div class="outline__grid">
+      {{#outline}}
+      {{#starts_appendix}}<p class="outline__rule">Appendix &mdash; not part of the talk</p>{{/starts_appendix}}
+      <section class="outline__group{{#is_appendix}} outline__group--appendix{{/is_appendix}}">
+        <h2 class="outline__title">{{nav}}</h2>
+        <ol class="outline__list">
+          {{#slides}}
+          <li><button type="button" data-goto="{{n}}"><span class="outline__n">{{num}}</span>{{{label}}}</button></li>
+          {{/slides}}
+        </ol>
+      </section>
+      {{/outline}}
+    </div>
+  </div>
 </div>
 
 <script>

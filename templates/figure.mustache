@@ -4,6 +4,7 @@
       <img class="compare__img compare__img--b" src="{{image.url}}" alt="{{image.label}} &mdash; {{scene_title}}"
            width="{{width}}" height="{{height}}" loading="lazy" decoding="async" data-loupe-src="{{image.loupe_url}}">
       <span class="tag tag--a">{{image.short}}</span>
+      {{#loupe}}{{> loupe_toggle}}{{/loupe}}
     </div>
   </div>
   {{#has_caption}}<figcaption>{{{caption}}}</figcaption>{{/has_caption}}
