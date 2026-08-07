@@ -1,0 +1,2406 @@
+{
+ "assets/base1_3/0_native_100--lamp.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\0_native_100.png",
+  "mtime": 1786063660.6869912,
+  "bytes": 8113055,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    60,
+    300,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/base1_3/0_native_100--sign.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\0_native_100.png",
+  "mtime": 1786063660.6869912,
+  "bytes": 8113055,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    900,
+    40,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/base1_3/0_native_100.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\0_native_100.png",
+  "mtime": 1786063660.6869912,
+  "bytes": 8113055,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/base1_3/0_native_100@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\0_native_100.png",
+  "mtime": 1786063660.6869912,
+  "bytes": 8113055,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/base1_3/1_taau_50--lamp.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\1_taau_50.png",
+  "mtime": 1786063674.18265,
+  "bytes": 7441634,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    60,
+    300,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/base1_3/1_taau_50--sign.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\1_taau_50.png",
+  "mtime": 1786063674.18265,
+  "bytes": 7441634,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    900,
+    40,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/base1_3/1_taau_50.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\1_taau_50.png",
+  "mtime": 1786063674.18265,
+  "bytes": 7441634,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/base1_3/1_taau_50@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\1_taau_50.png",
+  "mtime": 1786063674.18265,
+  "bytes": 7441634,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/base1_3/2_fsr_50--lamp.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\2_fsr_50.png",
+  "mtime": 1786063687.6711154,
+  "bytes": 8139413,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    60,
+    300,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/base1_3/2_fsr_50--sign.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\2_fsr_50.png",
+  "mtime": 1786063687.6711154,
+  "bytes": 8139413,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    900,
+    40,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/base1_3/2_fsr_50.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\2_fsr_50.png",
+  "mtime": 1786063687.6711154,
+  "bytes": 8139413,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/base1_3/2_fsr_50@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\2_fsr_50.png",
+  "mtime": 1786063687.6711154,
+  "bytes": 8139413,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/base1_3/3_ai_2x_taa--lamp.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\3_ai_2x_taa.png",
+  "mtime": 1786063703.1754832,
+  "bytes": 6973721,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    60,
+    300,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/base1_3/3_ai_2x_taa--sign.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\3_ai_2x_taa.png",
+  "mtime": 1786063703.1754832,
+  "bytes": 6973721,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    900,
+    40,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/base1_3/3_ai_2x_taa.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\3_ai_2x_taa.png",
+  "mtime": 1786063703.1754832,
+  "bytes": 6973721,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/base1_3/3_ai_2x_taa@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\3_ai_2x_taa.png",
+  "mtime": 1786063703.1754832,
+  "bytes": 6973721,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/base1_3/4_ai_2x_notaa--lamp.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\4_ai_2x_notaa.png",
+  "mtime": 1786063716.3057148,
+  "bytes": 7719355,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    60,
+    300,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/base1_3/4_ai_2x_notaa--sign.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\4_ai_2x_notaa.png",
+  "mtime": 1786063716.3057148,
+  "bytes": 7719355,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    900,
+    40,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/base1_3/4_ai_2x_notaa.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\4_ai_2x_notaa.png",
+  "mtime": 1786063716.3057148,
+  "bytes": 7719355,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/base1_3/4_ai_2x_notaa@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\4_ai_2x_notaa.png",
+  "mtime": 1786063716.3057148,
+  "bytes": 7719355,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/base1_3/5_taau_25--lamp.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\5_taau_25.png",
+  "mtime": 1786063720.442844,
+  "bytes": 6825088,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    60,
+    300,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/base1_3/5_taau_25--sign.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\5_taau_25.png",
+  "mtime": 1786063720.442844,
+  "bytes": 6825088,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    900,
+    40,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/base1_3/5_taau_25.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\5_taau_25.png",
+  "mtime": 1786063720.442844,
+  "bytes": 6825088,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/base1_3/5_taau_25@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\5_taau_25.png",
+  "mtime": 1786063720.442844,
+  "bytes": 6825088,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/base1_3/6_fsr_25--lamp.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\6_fsr_25.png",
+  "mtime": 1786063724.2600858,
+  "bytes": 7000422,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    60,
+    300,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/base1_3/6_fsr_25--sign.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\6_fsr_25.png",
+  "mtime": 1786063724.2600858,
+  "bytes": 7000422,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    900,
+    40,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/base1_3/6_fsr_25.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\6_fsr_25.png",
+  "mtime": 1786063724.2600858,
+  "bytes": 7000422,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/base1_3/6_fsr_25@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\6_fsr_25.png",
+  "mtime": 1786063724.2600858,
+  "bytes": 7000422,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/base1_3/7_ai_4x_taa--lamp.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\7_ai_4x_taa.png",
+  "mtime": 1786063729.395193,
+  "bytes": 6299094,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    60,
+    300,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/base1_3/7_ai_4x_taa--sign.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\7_ai_4x_taa.png",
+  "mtime": 1786063729.395193,
+  "bytes": 6299094,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    900,
+    40,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/base1_3/7_ai_4x_taa.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\7_ai_4x_taa.png",
+  "mtime": 1786063729.395193,
+  "bytes": 6299094,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/base1_3/7_ai_4x_taa@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\7_ai_4x_taa.png",
+  "mtime": 1786063729.395193,
+  "bytes": 6299094,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/base1_3/8_ai_4x_notaa--lamp.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\8_ai_4x_notaa.png",
+  "mtime": 1786063733.3503401,
+  "bytes": 6899265,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    60,
+    300,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/base1_3/8_ai_4x_notaa--sign.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\8_ai_4x_notaa.png",
+  "mtime": 1786063733.3503401,
+  "bytes": 6899265,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    900,
+    40,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/base1_3/8_ai_4x_notaa.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\8_ai_4x_notaa.png",
+  "mtime": 1786063733.3503401,
+  "bytes": 6899265,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/base1_3/8_ai_4x_notaa@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.46_base1_3\\8_ai_4x_notaa.png",
+  "mtime": 1786063733.3503401,
+  "bytes": 6899265,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/city2_4/0_native_100--arch.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\0_native_100.png",
+  "mtime": 1786064098.4214969,
+  "bytes": 6879971,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    1750,
+    640,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/city2_4/0_native_100--console.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\0_native_100.png",
+  "mtime": 1786064098.4214969,
+  "bytes": 6879971,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    560,
+    440,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/city2_4/0_native_100.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\0_native_100.png",
+  "mtime": 1786064098.4214969,
+  "bytes": 6879971,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/city2_4/0_native_100@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\0_native_100.png",
+  "mtime": 1786064098.4214969,
+  "bytes": 6879971,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/city2_4/1_taau_50--arch.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\1_taau_50.png",
+  "mtime": 1786064113.844018,
+  "bytes": 6590561,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    1750,
+    640,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/city2_4/1_taau_50--console.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\1_taau_50.png",
+  "mtime": 1786064113.844018,
+  "bytes": 6590561,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    560,
+    440,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/city2_4/1_taau_50.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\1_taau_50.png",
+  "mtime": 1786064113.844018,
+  "bytes": 6590561,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/city2_4/1_taau_50@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\1_taau_50.png",
+  "mtime": 1786064113.844018,
+  "bytes": 6590561,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/city2_4/2_fsr_50--arch.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\2_fsr_50.png",
+  "mtime": 1786064129.3306954,
+  "bytes": 6770243,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    1750,
+    640,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/city2_4/2_fsr_50--console.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\2_fsr_50.png",
+  "mtime": 1786064129.3306954,
+  "bytes": 6770243,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    560,
+    440,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/city2_4/2_fsr_50.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\2_fsr_50.png",
+  "mtime": 1786064129.3306954,
+  "bytes": 6770243,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/city2_4/2_fsr_50@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\2_fsr_50.png",
+  "mtime": 1786064129.3306954,
+  "bytes": 6770243,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/city2_4/3_ai_2x_taa--arch.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\3_ai_2x_taa.png",
+  "mtime": 1786064146.259025,
+  "bytes": 6092187,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    1750,
+    640,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/city2_4/3_ai_2x_taa--console.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\3_ai_2x_taa.png",
+  "mtime": 1786064146.259025,
+  "bytes": 6092187,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    560,
+    440,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/city2_4/3_ai_2x_taa.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\3_ai_2x_taa.png",
+  "mtime": 1786064146.259025,
+  "bytes": 6092187,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/city2_4/3_ai_2x_taa@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\3_ai_2x_taa.png",
+  "mtime": 1786064146.259025,
+  "bytes": 6092187,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/city2_4/4_ai_2x_notaa--arch.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\4_ai_2x_notaa.png",
+  "mtime": 1786064160.8329442,
+  "bytes": 6564206,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    1750,
+    640,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/city2_4/4_ai_2x_notaa--console.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\4_ai_2x_notaa.png",
+  "mtime": 1786064160.8329442,
+  "bytes": 6564206,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    560,
+    440,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/city2_4/4_ai_2x_notaa.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\4_ai_2x_notaa.png",
+  "mtime": 1786064160.8329442,
+  "bytes": 6564206,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/city2_4/4_ai_2x_notaa@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\4_ai_2x_notaa.png",
+  "mtime": 1786064160.8329442,
+  "bytes": 6564206,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/city2_4/5_taau_25--arch.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\5_taau_25.png",
+  "mtime": 1786064165.497751,
+  "bytes": 6203182,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    1750,
+    640,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/city2_4/5_taau_25--console.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\5_taau_25.png",
+  "mtime": 1786064165.497751,
+  "bytes": 6203182,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    560,
+    440,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/city2_4/5_taau_25.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\5_taau_25.png",
+  "mtime": 1786064165.497751,
+  "bytes": 6203182,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/city2_4/5_taau_25@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\5_taau_25.png",
+  "mtime": 1786064165.497751,
+  "bytes": 6203182,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/city2_4/6_fsr_25--arch.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\6_fsr_25.png",
+  "mtime": 1786064169.537479,
+  "bytes": 5790382,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    1750,
+    640,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/city2_4/6_fsr_25--console.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\6_fsr_25.png",
+  "mtime": 1786064169.537479,
+  "bytes": 5790382,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    560,
+    440,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/city2_4/6_fsr_25.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\6_fsr_25.png",
+  "mtime": 1786064169.537479,
+  "bytes": 5790382,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/city2_4/6_fsr_25@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\6_fsr_25.png",
+  "mtime": 1786064169.537479,
+  "bytes": 5790382,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/city2_4/7_ai_4x_taa--arch.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\7_ai_4x_taa.png",
+  "mtime": 1786064174.9424582,
+  "bytes": 5703279,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    1750,
+    640,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/city2_4/7_ai_4x_taa--console.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\7_ai_4x_taa.png",
+  "mtime": 1786064174.9424582,
+  "bytes": 5703279,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    560,
+    440,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/city2_4/7_ai_4x_taa.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\7_ai_4x_taa.png",
+  "mtime": 1786064174.9424582,
+  "bytes": 5703279,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/city2_4/7_ai_4x_taa@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\7_ai_4x_taa.png",
+  "mtime": 1786064174.9424582,
+  "bytes": 5703279,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/city2_4/8_ai_4x_notaa--arch.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\8_ai_4x_notaa.png",
+  "mtime": 1786064179.3138416,
+  "bytes": 6283906,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    1750,
+    640,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/city2_4/8_ai_4x_notaa--console.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\8_ai_4x_notaa.png",
+  "mtime": 1786064179.3138416,
+  "bytes": 6283906,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    560,
+    440,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/city2_4/8_ai_4x_notaa.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\8_ai_4x_notaa.png",
+  "mtime": 1786064179.3138416,
+  "bytes": 6283906,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/city2_4/8_ai_4x_notaa@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_17.53_city2_4\\8_ai_4x_notaa.png",
+  "mtime": 1786064179.3138416,
+  "bytes": 6283906,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/firmament/10_opti_fsr_2x.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-07_11.24_firmament\\10_opti_fsr_2x.png",
+  "mtime": 1786128766.981494,
+  "bytes": 2677207,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   1000
+  ]
+ },
+ "assets/firmament/9_opti_npu_2x.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-07_11.24_firmament\\9_opti_npu_2x.png",
+  "mtime": 1786128766.93053,
+  "bytes": 3173689,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   1000
+  ]
+ },
+ "assets/space_7/0_native_100--grating.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\0_native_100.png",
+  "mtime": 1786065181.1861482,
+  "bytes": 7342285,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    880,
+    600,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/space_7/0_native_100--vents.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\0_native_100.png",
+  "mtime": 1786065181.1861482,
+  "bytes": 7342285,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    1640,
+    300,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/space_7/0_native_100.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\0_native_100.png",
+  "mtime": 1786065181.1861482,
+  "bytes": 7342285,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/space_7/0_native_100@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\0_native_100.png",
+  "mtime": 1786065181.1861482,
+  "bytes": 7342285,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/space_7/1_taau_50--grating.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\1_taau_50.png",
+  "mtime": 1786065197.4084501,
+  "bytes": 6908016,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    880,
+    600,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/space_7/1_taau_50--vents.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\1_taau_50.png",
+  "mtime": 1786065197.4084501,
+  "bytes": 6908016,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    1640,
+    300,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/space_7/1_taau_50.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\1_taau_50.png",
+  "mtime": 1786065197.4084501,
+  "bytes": 6908016,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/space_7/1_taau_50@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\1_taau_50.png",
+  "mtime": 1786065197.4084501,
+  "bytes": 6908016,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/space_7/2_fsr_50--grating.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\2_fsr_50.png",
+  "mtime": 1786065216.8735425,
+  "bytes": 7247937,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    880,
+    600,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/space_7/2_fsr_50--vents.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\2_fsr_50.png",
+  "mtime": 1786065216.8735425,
+  "bytes": 7247937,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    1640,
+    300,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/space_7/2_fsr_50.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\2_fsr_50.png",
+  "mtime": 1786065216.8735425,
+  "bytes": 7247937,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/space_7/2_fsr_50@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\2_fsr_50.png",
+  "mtime": 1786065216.8735425,
+  "bytes": 7247937,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/space_7/3_ai_2x_taa--grating.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\3_ai_2x_taa.png",
+  "mtime": 1786065250.3437574,
+  "bytes": 6893874,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    880,
+    600,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/space_7/3_ai_2x_taa--vents.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\3_ai_2x_taa.png",
+  "mtime": 1786065250.3437574,
+  "bytes": 6893874,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    1640,
+    300,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/space_7/3_ai_2x_taa.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\3_ai_2x_taa.png",
+  "mtime": 1786065250.3437574,
+  "bytes": 6893874,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/space_7/3_ai_2x_taa@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\3_ai_2x_taa.png",
+  "mtime": 1786065250.3437574,
+  "bytes": 6893874,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/space_7/4_ai_2x_notaa--grating.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\4_ai_2x_notaa.png",
+  "mtime": 1786065274.534586,
+  "bytes": 7454201,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    880,
+    600,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/space_7/4_ai_2x_notaa--vents.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\4_ai_2x_notaa.png",
+  "mtime": 1786065274.534586,
+  "bytes": 7454201,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    1640,
+    300,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/space_7/4_ai_2x_notaa.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\4_ai_2x_notaa.png",
+  "mtime": 1786065274.534586,
+  "bytes": 7454201,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/space_7/4_ai_2x_notaa@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\4_ai_2x_notaa.png",
+  "mtime": 1786065274.534586,
+  "bytes": 7454201,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/space_7/5_taau_25--grating.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\5_taau_25.png",
+  "mtime": 1786065279.673603,
+  "bytes": 6496782,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    880,
+    600,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/space_7/5_taau_25--vents.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\5_taau_25.png",
+  "mtime": 1786065279.673603,
+  "bytes": 6496782,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    1640,
+    300,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/space_7/5_taau_25.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\5_taau_25.png",
+  "mtime": 1786065279.673603,
+  "bytes": 6496782,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/space_7/5_taau_25@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\5_taau_25.png",
+  "mtime": 1786065279.673603,
+  "bytes": 6496782,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/space_7/6_fsr_25--grating.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\6_fsr_25.png",
+  "mtime": 1786065283.9644985,
+  "bytes": 6330015,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    880,
+    600,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/space_7/6_fsr_25--vents.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\6_fsr_25.png",
+  "mtime": 1786065283.9644985,
+  "bytes": 6330015,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    1640,
+    300,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/space_7/6_fsr_25.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\6_fsr_25.png",
+  "mtime": 1786065283.9644985,
+  "bytes": 6330015,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/space_7/6_fsr_25@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\6_fsr_25.png",
+  "mtime": 1786065283.9644985,
+  "bytes": 6330015,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/space_7/7_ai_4x_taa--grating.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\7_ai_4x_taa.png",
+  "mtime": 1786065289.9224312,
+  "bytes": 6230333,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    880,
+    600,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/space_7/7_ai_4x_taa--vents.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\7_ai_4x_taa.png",
+  "mtime": 1786065289.9224312,
+  "bytes": 6230333,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    1640,
+    300,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/space_7/7_ai_4x_taa.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\7_ai_4x_taa.png",
+  "mtime": 1786065289.9224312,
+  "bytes": 6230333,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/space_7/7_ai_4x_taa@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\7_ai_4x_taa.png",
+  "mtime": 1786065289.9224312,
+  "bytes": 6230333,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/space_7/8_ai_4x_notaa--grating.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\8_ai_4x_notaa.png",
+  "mtime": 1786065294.0292697,
+  "bytes": 6822461,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    880,
+    600,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/space_7/8_ai_4x_notaa--vents.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\8_ai_4x_notaa.png",
+  "mtime": 1786065294.0292697,
+  "bytes": 6822461,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    1640,
+    300,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/space_7/8_ai_4x_notaa.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\8_ai_4x_notaa.png",
+  "mtime": 1786065294.0292697,
+  "bytes": 6822461,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/space_7/8_ai_4x_notaa@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.12_space_7\\8_ai_4x_notaa.png",
+  "mtime": 1786065294.0292697,
+  "bytes": 6822461,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/train_11/0_native_100--corridor.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\0_native_100.png",
+  "mtime": 1786066514.9287615,
+  "bytes": 7647267,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    820,
+    340,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/train_11/0_native_100--lamp.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\0_native_100.png",
+  "mtime": 1786066514.9287615,
+  "bytes": 7647267,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    100,
+    330,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/train_11/0_native_100.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\0_native_100.png",
+  "mtime": 1786066514.9287615,
+  "bytes": 7647267,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/train_11/0_native_100@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\0_native_100.png",
+  "mtime": 1786066514.9287615,
+  "bytes": 7647267,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/train_11/1_taau_50--corridor.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\1_taau_50.png",
+  "mtime": 1786066533.2053506,
+  "bytes": 6827163,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    820,
+    340,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/train_11/1_taau_50--lamp.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\1_taau_50.png",
+  "mtime": 1786066533.2053506,
+  "bytes": 6827163,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    100,
+    330,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/train_11/1_taau_50.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\1_taau_50.png",
+  "mtime": 1786066533.2053506,
+  "bytes": 6827163,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/train_11/1_taau_50@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\1_taau_50.png",
+  "mtime": 1786066533.2053506,
+  "bytes": 6827163,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/train_11/2_fsr_50--corridor.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\2_fsr_50.png",
+  "mtime": 1786066550.9198134,
+  "bytes": 7417307,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    820,
+    340,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/train_11/2_fsr_50--lamp.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\2_fsr_50.png",
+  "mtime": 1786066550.9198134,
+  "bytes": 7417307,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    100,
+    330,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/train_11/2_fsr_50.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\2_fsr_50.png",
+  "mtime": 1786066550.9198134,
+  "bytes": 7417307,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/train_11/2_fsr_50@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\2_fsr_50.png",
+  "mtime": 1786066550.9198134,
+  "bytes": 7417307,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/train_11/3_ai_2x_taa--corridor.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\3_ai_2x_taa.png",
+  "mtime": 1786066570.3089988,
+  "bytes": 5995365,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    820,
+    340,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/train_11/3_ai_2x_taa--lamp.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\3_ai_2x_taa.png",
+  "mtime": 1786066570.3089988,
+  "bytes": 5995365,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    100,
+    330,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/train_11/3_ai_2x_taa.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\3_ai_2x_taa.png",
+  "mtime": 1786066570.3089988,
+  "bytes": 5995365,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/train_11/3_ai_2x_taa@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\3_ai_2x_taa.png",
+  "mtime": 1786066570.3089988,
+  "bytes": 5995365,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/train_11/4_ai_2x_notaa--corridor.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\4_ai_2x_notaa.png",
+  "mtime": 1786066587.8506165,
+  "bytes": 7038909,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    820,
+    340,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/train_11/4_ai_2x_notaa--lamp.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\4_ai_2x_notaa.png",
+  "mtime": 1786066587.8506165,
+  "bytes": 7038909,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    100,
+    330,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/train_11/4_ai_2x_notaa.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\4_ai_2x_notaa.png",
+  "mtime": 1786066587.8506165,
+  "bytes": 7038909,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/train_11/4_ai_2x_notaa@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\4_ai_2x_notaa.png",
+  "mtime": 1786066587.8506165,
+  "bytes": 7038909,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/train_11/5_taau_25--corridor.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\5_taau_25.png",
+  "mtime": 1786066593.4605024,
+  "bytes": 6096827,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    820,
+    340,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/train_11/5_taau_25--lamp.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\5_taau_25.png",
+  "mtime": 1786066593.4605024,
+  "bytes": 6096827,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    100,
+    330,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/train_11/5_taau_25.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\5_taau_25.png",
+  "mtime": 1786066593.4605024,
+  "bytes": 6096827,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/train_11/5_taau_25@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\5_taau_25.png",
+  "mtime": 1786066593.4605024,
+  "bytes": 6096827,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/train_11/6_fsr_25--corridor.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\6_fsr_25.png",
+  "mtime": 1786066598.1363907,
+  "bytes": 5965545,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    820,
+    340,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/train_11/6_fsr_25--lamp.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\6_fsr_25.png",
+  "mtime": 1786066598.1363907,
+  "bytes": 5965545,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    100,
+    330,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/train_11/6_fsr_25.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\6_fsr_25.png",
+  "mtime": 1786066598.1363907,
+  "bytes": 5965545,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/train_11/6_fsr_25@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\6_fsr_25.png",
+  "mtime": 1786066598.1363907,
+  "bytes": 5965545,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/train_11/7_ai_4x_taa--corridor.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\7_ai_4x_taa.png",
+  "mtime": 1786066604.186566,
+  "bytes": 5233932,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    820,
+    340,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/train_11/7_ai_4x_taa--lamp.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\7_ai_4x_taa.png",
+  "mtime": 1786066604.186566,
+  "bytes": 5233932,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    100,
+    330,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/train_11/7_ai_4x_taa.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\7_ai_4x_taa.png",
+  "mtime": 1786066604.186566,
+  "bytes": 5233932,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/train_11/7_ai_4x_taa@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\7_ai_4x_taa.png",
+  "mtime": 1786066604.186566,
+  "bytes": 5233932,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ },
+ "assets/train_11/8_ai_4x_notaa--corridor.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\8_ai_4x_notaa.png",
+  "mtime": 1786066609.254522,
+  "bytes": 5901124,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    820,
+    340,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/train_11/8_ai_4x_notaa--lamp.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\8_ai_4x_notaa.png",
+  "mtime": 1786066609.254522,
+  "bytes": 5901124,
+  "params": {
+   "kind": "crop",
+   "rect": [
+    100,
+    330,
+    768,
+    768
+   ],
+   "q": 92
+  },
+  "out": [
+   768,
+   768
+  ]
+ },
+ "assets/train_11/8_ai_4x_notaa.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\8_ai_4x_notaa.png",
+  "mtime": 1786066609.254522,
+  "bytes": 5901124,
+  "params": {
+   "kind": "view",
+   "w": 1600,
+   "q": 82
+  },
+  "out": [
+   1600,
+   934
+  ]
+ },
+ "assets/train_11/8_ai_4x_notaa@hi.webp": {
+  "src": "C:\\Users\\qc_de\\projects\\presentation\\q2_images\\2026-08-06_18.32_train_11\\8_ai_4x_notaa.png",
+  "mtime": 1786066609.254522,
+  "bytes": 5901124,
+  "params": {
+   "kind": "hires",
+   "w": 2560,
+   "q": 80
+  },
+  "out": [
+   2560,
+   1494
+  ]
+ }
+}

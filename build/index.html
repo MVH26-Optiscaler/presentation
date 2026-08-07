@@ -1,0 +1,2367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neural upscaling on the NPU</title>
+<meta name="description" content="Running quantized super-resolution networks on Qualcomm's Hexagon NPU: QuickSRNet Large in the Quake II RTX path tracer, the same graph in front of shipped games through OptiScaler, and Arm NSS on a Galaxy S25 Ultra.">
+<style>
+/* ------------------------------------------------------------------ tokens */
+
+:root {
+  color-scheme: light;
+  --bg: #fbfaf8;
+  --surface: #ffffff;
+  --fg: #1b1c1e;
+  --muted: #61646b;
+  --faint: #8b8f97;
+  --rule: #e3e1dc;
+  --accent: #b4441f;
+  --accent-soft: #f3e2db;
+  --code-bg: #f2f0ec;
+  --shadow: 0 1px 2px rgb(0 0 0 / .05), 0 8px 24px rgb(0 0 0 / .06);
+  --lens-ring: rgb(255 255 255 / .9);
+  --scrim: rgb(20 20 22 / .55);
+
+  --measure: 46rem;
+  --chrome-h: 3.4rem;
+  --serif: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: ui-sans-serif, system-ui, "Segoe UI Variable Text", "Segoe UI", Inter, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #131416;
+    --surface: #1a1c1f;
+    --fg: #e7e5e1;
+    --muted: #a2a6ad;
+    --faint: #767b83;
+    --rule: #2b2e33;
+    --accent: #ff8a5c;
+    --accent-soft: #3a241b;
+    --code-bg: #202327;
+    --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 12px 32px rgb(0 0 0 / .35);
+    --lens-ring: rgb(255 255 255 / .55);
+    --scrim: rgb(0 0 0 / .68);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #131416;
+  --surface: #1a1c1f;
+  --fg: #e7e5e1;
+  --muted: #a2a6ad;
+  --faint: #767b83;
+  --rule: #2b2e33;
+  --accent: #ff8a5c;
+  --accent-soft: #3a241b;
+  --code-bg: #202327;
+  --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 12px 32px rgb(0 0 0 / .35);
+  --lens-ring: rgb(255 255 255 / .55);
+  --scrim: rgb(0 0 0 / .68);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+/* Every length in the deck is rem-based, so scaling the root scales the whole
+   slide together -- type, spacing and measure -- against whichever of the two
+   viewport axes is the binding constraint. */
+html {
+  font-size: clamp(15px, min(1.9vh, 1.25vw), 24px);
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+.skip {
+  position: absolute; left: -9999px;
+  background: var(--accent); color: #fff; padding: .6rem 1rem; z-index: 100;
+}
+.skip:focus { left: 1rem; top: 1rem; }
+
+/* -------------------------------------------------------------------- deck */
+
+.deck {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding: clamp(1.25rem, 5vh, 3.25rem) clamp(1.25rem, 5vw, 4.5rem) calc(var(--chrome-h) + 1rem);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .2s ease-out;
+}
+.slide.is-current { opacity: 1; visibility: visible; }
+
+/* Without JS nothing can switch slides, so the deck degrades to the document
+   it was written as: every slide stacked and scrollable. */
+html:not(.js-ready) body { overflow: auto; }
+html:not(.js-ready) .deck { height: auto; }
+html:not(.js-ready) .slide {
+  position: static;
+  opacity: 1;
+  visibility: visible;
+  min-height: 100dvh;
+  border-bottom: 1px solid var(--rule);
+}
+html:not(.js-ready) .chrome, html:not(.js-ready) .outline { display: none; }
+
+.slide__inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: var(--measure);
+  margin: 0 auto;
+  min-height: 0;
+  /* Makes scrollHeight meaningful, which is what the auto-fit measures. */
+  overflow: hidden;
+}
+/* A comparison is the argument on its slide, so it gets the whole width and is
+   held back only by the height left over -- see --fig-max. */
+.slide--figure .slide__inner { max-width: 96rem; justify-content: flex-start; }
+
+.slide__head { flex: 0 0 auto; }
+.slide__body { min-height: 0; }
+
+/* ----------------------------------------------------------- slide heading */
+
+.slide__eyebrow {
+  margin: 0 0 .55rem;
+  font-size: .72rem;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.slide__title {
+  margin: 0 0 1rem;
+  font-family: var(--serif);
+  font-size: 2.05rem;
+  line-height: 1.15;
+  letter-spacing: -.015em;
+  font-weight: 600;
+}
+
+.lead {
+  margin: 0 0 1.5rem;
+  max-width: 44rem;
+  font-size: 1.1rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.slide--figure .lead { margin-bottom: 1rem; }
+
+/* ------------------------------------------------------------ title / end */
+
+.slide--title .slide__inner, .slide--end .slide__inner { max-width: 50rem; }
+
+.slide__h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(2.2rem, 1.4rem + 2.6vw, 3.6rem);
+  line-height: 1.08;
+  letter-spacing: -.02em;
+  font-weight: 600;
+}
+.slide__sub {
+  margin: 1.2rem 0 0;
+  font-size: 1.2rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.slide__meta {
+  margin: 2rem 0 0;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--rule);
+  font-size: .85rem;
+  color: var(--faint);
+}
+.slide__hint { margin: .8rem 0 0; font-size: .78rem; color: var(--faint); }
+.slide__hint kbd {
+  font: inherit; font-family: var(--mono); font-size: .95em;
+  padding: .05em .35em;
+  border: 1px solid var(--rule);
+  border-radius: .25rem;
+}
+.slide__colophon { margin: 0; font-size: 1.05rem; color: var(--muted); }
+
+/* ------------------------------------------------------------------- prose */
+
+.prose p, .prose ul, .prose ol { margin: 0 0 1rem; }
+.prose > *:last-child, .slide__body > *:last-child { margin-bottom: 0; }
+
+.prose h3 {
+  margin: 1.6rem 0 .6rem;
+  font-size: 1.02rem;
+  letter-spacing: .005em;
+  font-weight: 650;
+}
+.prose h4 {
+  margin: 1.3rem 0 .4rem;
+  font-size: .93rem;
+  font-weight: 650;
+  color: var(--muted);
+}
+.prose ul, .prose ol { padding-left: 1.4rem; }
+.prose li { margin-bottom: .45rem; }
+.prose li::marker { color: var(--faint); }
+.prose li > ul, .prose li > ol { margin-top: .45rem; margin-bottom: .45rem; }
+
+.prose a { color: var(--accent); text-underline-offset: .18em; }
+.prose strong { font-weight: 650; }
+
+.prose code {
+  font-family: var(--mono);
+  font-size: .855em;
+  background: var(--code-bg);
+  padding: .12em .34em;
+  border-radius: .25em;
+  overflow-wrap: break-word;
+}
+.prose pre {
+  margin: 1.1rem 0;
+  padding: .85rem 1.05rem;
+  background: var(--code-bg);
+  border: 1px solid var(--rule);
+  border-radius: .5rem;
+  overflow-x: auto;
+  font-size: .82rem;
+  line-height: 1.5;
+}
+.prose pre code { background: none; padding: 0; font-size: inherit; }
+
+.prose blockquote {
+  margin: 1.2rem 0;
+  padding: .1rem 0 .1rem 1.1rem;
+  border-left: 2px solid var(--accent);
+  color: var(--muted);
+}
+
+.prose table {
+  width: 100%;
+  margin: 1.1rem 0;
+  border-collapse: collapse;
+  font-size: .89rem;
+  font-variant-numeric: tabular-nums;
+}
+.prose thead th {
+  text-align: left;
+  padding: .45rem .7rem;
+  border-bottom: 1px solid var(--fg);
+  font-size: .74rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+.prose tbody td {
+  padding: .45rem .7rem;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+.prose tbody tr:last-child td { border-bottom: 0; }
+.prose em { color: var(--muted); }
+
+/* ----------------------------------------------------------------- figures */
+
+.fig { margin: 1.4rem 0; }
+
+/* On a figure slide the image is the slide, so it is sized against the space
+   actually left over: --fig-max is measured by the script once the heading and
+   caption have laid out. The stage shrink-wraps it so the split handle, which
+   is positioned against the stage, cannot drift off the image. */
+/* Basis 0, not auto: the body must take exactly the space the heading left
+   over, independently of what is inside it. With an auto basis the image's
+   own height feeds back into the box the script measures to size that image,
+   and the two ratchet each other larger on every resize. */
+.slide--figure .slide__body {
+  flex: 1 1 0;
+  display: flex;
+  min-height: 0;
+}
+.slide--figure .fig {
+  --fig-max: 55dvh;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+}
+.slide--figure .compare { width: fit-content; max-width: 100%; }
+.slide--figure .compare__stage { width: fit-content; }
+.slide--figure .compare__img--b {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: var(--fig-max);
+}
+.slide--figure figcaption { max-width: 52rem; }
+
+/* ---------------------------------------------------------------- picker */
+
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.1rem;
+  margin-bottom: .8rem;
+}
+.picker__field { display: inline-flex; align-items: center; gap: .5rem; }
+.picker__label {
+  font-size: .68rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.picker__select {
+  font: inherit;
+  font-size: .86rem;
+  padding: .3rem 1.9rem .3rem .6rem;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: .35rem;
+  cursor: pointer;
+  /* The native arrow is inconsistent across platforms and themes, so it is
+     replaced with one drawn in the current text colour. */
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+                    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 1.05rem) 55%, calc(100% - .7rem) 55%;
+  background-size: .35rem .35rem, .35rem .35rem;
+  background-repeat: no-repeat;
+}
+.picker__select:hover { border-color: var(--faint); }
+.picker__select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.compare {
+  --split: 50%;
+  position: relative;
+  border-radius: .5rem;
+  overflow: hidden;
+  background: var(--code-bg);
+  box-shadow: var(--shadow);
+}
+
+.compare__stage { position: relative; display: block; }
+
+.compare__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.fig--pixelated .compare__img { image-rendering: pixelated; }
+
+/* No JS: the two frames sit side by side instead of clipping to a split that
+   nothing can move. */
+.js-ready .compare__img--a {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  clip-path: inset(0 calc(100% - var(--split)) 0 0);
+}
+html:not(.js-ready) .compare__stage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+}
+html:not(.js-ready) .compare__handle { display: none; }
+
+.js-ready [data-compare] .compare__stage { cursor: ew-resize; touch-action: pan-y; }
+.js-ready [data-loupe].is-lens .compare__stage { cursor: crosshair; }
+
+.tag {
+  position: absolute;
+  bottom: .55rem;
+  z-index: 3;
+  padding: .2rem .5rem;
+  font: 600 .68rem/1.4 var(--mono);
+  letter-spacing: .04em;
+  color: #fff;
+  background: rgb(0 0 0 / .62);
+  border: 0;
+  border-radius: .25rem;
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+.tag--a { left: .55rem; }
+.tag--b { right: .55rem; }
+.js-ready button.tag { pointer-events: auto; cursor: pointer; }
+.js-ready button.tag:hover { background: var(--accent); }
+
+.compare__handle {
+  position: absolute;
+  top: 0; bottom: 0;
+  left: var(--split);
+  z-index: 4;
+  width: 2.5rem;
+  margin-left: -1.25rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.compare__handle::before {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: calc(50% - 1px);
+  width: 2px;
+  background: rgb(255 255 255 / .85);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / .3);
+}
+.compare__grip {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 2.1rem; height: 2.1rem;
+  margin: -1.05rem 0 0 -1.05rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / .95);
+  box-shadow: 0 1px 6px rgb(0 0 0 / .35);
+}
+.compare__grip::before, .compare__grip::after {
+  content: "";
+  position: absolute;
+  top: 50%; margin-top: -.28rem;
+  border: .28rem solid transparent;
+}
+.compare__grip::before { left: .38rem; border-right-color: #333; }
+.compare__grip::after { right: .38rem; border-left-color: #333; }
+.compare__handle:focus-visible { outline: none; }
+.compare__handle:focus-visible .compare__grip {
+  box-shadow: 0 0 0 3px var(--accent), 0 1px 6px rgb(0 0 0 / .35);
+}
+
+/* ------------------------------------------------------------------- loupe */
+
+/* The magnifier is a hover affordance, so the switch only exists where hover
+   does -- and where JS can honour it. */
+.loupe-toggle {
+  position: absolute;
+  top: .55rem;
+  right: .55rem;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  padding: .22rem .48rem;
+  font: 600 .68rem/1.4 var(--mono);
+  letter-spacing: .04em;
+  color: #fff;
+  background: rgb(0 0 0 / .62);
+  border: 0;
+  border-radius: .25rem;
+  backdrop-filter: blur(4px);
+  cursor: pointer;
+  transition: background .12s ease-out;
+}
+html:not(.js-ready) .loupe-toggle { display: none; }
+@media (hover: none), (pointer: coarse) {
+  .loupe-toggle { display: none; }
+}
+.loupe-toggle__icon { display: block; width: .82rem; height: .82rem; }
+.loupe-toggle__text { line-height: 1; }
+.loupe-toggle:hover { background: rgb(0 0 0 / .82); }
+.loupe-toggle[aria-pressed="true"] { background: var(--accent); }
+.loupe-toggle[aria-pressed="true"]:hover { filter: brightness(1.12); }
+.loupe-toggle[aria-pressed="true"] .loupe-toggle__slash { display: none; }
+.loupe-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.loupe {
+  position: absolute;
+  z-index: 5;
+  width: var(--lens, 190px);
+  height: var(--lens, 190px);
+  margin: calc(var(--lens, 190px) / -2) 0 0 calc(var(--lens, 190px) / -2);
+  border-radius: .35rem;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 0 0 2px var(--lens-ring), 0 10px 30px rgb(0 0 0 / .45);
+  transition: opacity .12s ease-out;
+}
+.loupe.is-on { opacity: 1; }
+.loupe__layer {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.loupe__rule {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 1px;
+  background: rgb(255 255 255 / .8);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / .35);
+}
+.compare--single .loupe__rule { display: none; }
+
+figcaption {
+  margin-top: .7rem;
+  font-size: .85rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+figcaption p { margin: 0 0 .4rem; }
+figcaption p:last-child { margin-bottom: 0; }
+figcaption code { font-size: .82em; }
+
+/* ------------------------------------------------------------------ chrome */
+
+.chrome {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 20;
+  height: var(--chrome-h);
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  padding: 0 clamp(.75rem, 2vw, 1.5rem);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  border-top: 1px solid var(--rule);
+  backdrop-filter: blur(8px);
+}
+
+.progress {
+  position: absolute;
+  top: -1px; left: 0; right: 0;
+  height: 2px;
+  background: var(--rule);
+}
+.progress__bar {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  transition: width .2s ease-out;
+}
+
+.chrome__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  min-width: 2.1rem;
+  height: 2.1rem;
+  padding: 0 .55rem;
+  font: inherit;
+  font-size: .8rem;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: .35rem;
+  cursor: pointer;
+}
+.chrome__btn:hover { color: var(--fg); border-color: var(--faint); }
+.chrome__btn:disabled { opacity: .35; cursor: default; }
+.chrome__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chrome__btn--wide { margin-left: auto; }
+.chrome__btn--wide + .chrome__btn--wide { margin-left: 0; }
+
+.chrome__count {
+  margin: 0 .3rem;
+  font-family: var(--mono);
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+}
+.chrome__sep { margin: 0 .15rem; opacity: .6; }
+
+.theme__dot {
+  width: .62rem; height: .62rem; border-radius: 50%;
+  background: linear-gradient(105deg, var(--fg) 0 50%, var(--bg) 50% 100%);
+  border: 1px solid var(--faint);
+}
+
+/* ----------------------------------------------------------------- outline */
+
+.outline {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: var(--scrim);
+  backdrop-filter: blur(3px);
+}
+.outline[hidden] { display: none; }
+
+.outline__panel {
+  width: min(70rem, 100%);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1.75rem 1.75rem;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: .7rem;
+  box-shadow: var(--shadow);
+}
+.outline__head { display: flex; align-items: center; justify-content: space-between; }
+.outline__eyebrow {
+  margin: 0;
+  font-size: .7rem; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--accent);
+}
+.outline__close {
+  font: inherit; font-size: 1.4rem; line-height: 1;
+  width: 2rem; height: 2rem;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: .35rem;
+  cursor: pointer;
+}
+.outline__close:hover { color: var(--fg); }
+
+.outline__grid {
+  margin-top: 1.1rem;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1.1rem 1.5rem;
+}
+.outline__title {
+  margin: 0 0 .35rem;
+  font-size: .72rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--faint);
+  font-weight: 600;
+}
+.outline__list { list-style: none; margin: 0; padding: 0; }
+.outline__list button {
+  display: flex;
+  align-items: baseline;
+  gap: .55rem;
+  width: 100%;
+  padding: .28rem .45rem;
+  font: inherit;
+  font-size: .85rem;
+  line-height: 1.35;
+  text-align: left;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: .3rem;
+  cursor: pointer;
+}
+.outline__list button:hover { color: var(--fg); background: var(--code-bg); }
+.outline__list button[aria-current="true"] { color: var(--accent); font-weight: 650; }
+.outline__n {
+  flex: 0 0 auto;
+  font-family: var(--mono);
+  font-size: .72rem;
+  color: var(--faint);
+}
+.outline__list button[aria-current="true"] .outline__n { color: var(--accent); }
+
+/* The appendix is one run of groups at the end of the grid, so the rule that
+   marks where the talk stops spans the whole row. */
+.outline__rule {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  margin: .5rem 0 0;
+  font-size: .68rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--faint);
+}
+.outline__rule::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--rule, currentColor);
+  opacity: .35;
+}
+.outline__group--appendix .outline__title { color: var(--faint); opacity: .75; }
+.outline__group--appendix .outline__list button { color: var(--faint); }
+.outline__group--appendix .outline__list button:hover { color: var(--fg); }
+
+/* Past the end of the talk the denominator is meaningless -- the counter reads
+   A1, A2, ... on its own. */
+.chrome.is-appendix .chrome__sep,
+.chrome.is-appendix .chrome__total { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .loupe, .slide, .progress__bar { transition: none; }
+}
+
+/* ------------------------------------------------------------------- print */
+
+@media print {
+  html { font-size: 12px; }
+  body { overflow: visible; height: auto; }
+  .deck { height: auto; }
+  .chrome, .outline, .skip, .loupe-toggle, .compare__handle { display: none; }
+  .slide {
+    position: static;
+    opacity: 1;
+    visibility: visible;
+    height: auto;
+    min-height: 0;
+    padding: 0 0 1.5rem;
+    break-after: page;
+    break-inside: avoid;
+  }
+  .slide--figure .fig { --fig-max: 16cm; }
+  .compare { box-shadow: none; border: 1px solid var(--rule); }
+}
+
+</style>
+<script>
+/* Applied before first paint so a stored theme does not flash the other one. */
+try { var t = localStorage.getItem("theme");
+      if (t && t !== "auto") document.documentElement.setAttribute("data-theme", t); }
+catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#deck">Skip to content</a>
+
+<main class="deck" id="deck" data-count="31" data-talk-count="6">
+<section class="slide slide--title"
+         id="s1" data-slide="1" data-num="1" data-section="title"
+         role="group" aria-roledescription="slide" aria-label="Slide 1 of 31">
+  <div class="slide__inner prose">
+    <p class="slide__eyebrow">NPU upscaling</p>
+    <h1 class="slide__h1">Neural upscaling on the NPU</h1>
+    
+    <p class="slide__meta">Michael Pollind &middot; August 2026</p>
+    <p class="slide__hint" aria-hidden="true">Arrow keys or space to advance &middot; <kbd>O</kbd> for the outline</p>
+  </div>
+</section>
+<section class="slide"
+         id="s2" data-slide="2" data-num="2" data-section="overview"
+         role="group" aria-roledescription="slide" aria-label="Slide 2 of 31">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      
+      <h2 class="slide__title">Overview</h2>
+      <p class="lead">One 8-bit network, three ways of getting it in front of a frame — with progressively less of the renderer under our control.</p>
+    </header>
+    <div class="slide__body">
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Where it hooks in</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Quake 2 RTX</strong> <em>(desktop)</em></td>
+<td>Inside a path tracer whose source we own — Vulkan, our own upscaler pass</td>
+<td>QuickSRNet 2x and 4x against the TAAU and FSR 1.0 that ship with it</td>
+</tr>
+<tr>
+<td><strong>OptiScaler</strong> <em>(Snapdragon X Elite)</em></td>
+<td>A shipped game, no source: swap the upscaler any DLSS/FSR/XeSS title already exposes</td>
+<td><strong>23.48 ms</strong> on the Adreno GPU → <strong>18.20 ms</strong> on the Hexagon NPU</td>
+</tr>
+<tr>
+<td><strong>GameNative</strong> <em>(Galaxy S25 Ultra)</em></td>
+<td>Windows games under wine, one layer lower: replace <code>libxess.dll</code></td>
+<td>Arm NSS in <strong>2.3 ms</strong>, on a GPU-bound frame with nothing else to give</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>The same silicon story every time</strong> — the network runs on a Hexagon NPU that is idle while you play, so reconstruction stops competing with the frame it reconstructs.</li>
+<li><strong>The interception point is an industry API, not a per-title mod.</strong> Every title shipping XeSS, FSR or DLSS exposes the same surface.</li>
+<li><strong>Most of the work was not training.</strong> It was graph surgery, quantization, and not stalling on the round trip.</li>
+</ul>
+    </div>
+  </div>
+</section>
+<section class="slide slide--figure"
+         id="s3" data-slide="3" data-num="3" data-section="results"
+         role="group" aria-roledescription="slide" aria-label="Slide 3 of 31">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      
+      <h2 class="slide__title">Quake 2 RTX</h2>
+      
+    </header>
+    <div class="slide__body">
+<figure class="fig fig--explorer" id="exp1" data-explorer>
+  <div class="picker">
+    <label class="picker__field">
+      <span class="picker__label">Scene</span>
+      <select class="picker__select" data-explorer-view>
+        <option value="base1_3">base1 — whole frame</option><option value="base1_3:sign">base1 — sign</option><option value="base1_3:lamp">base1 — lamp</option><option value="city2_4">city2 — whole frame</option><option value="city2_4:console">city2 — console</option><option value="city2_4:arch">city2 — arch</option><option value="space_7">space — whole frame</option><option value="space_7:grating">space — grating</option><option value="space_7:vents">space — vents</option><option value="train_11">train — whole frame</option><option value="train_11:corridor">train — corridor</option><option value="train_11:lamp">train — lamp</option>
+      </select>
+    </label>
+    <label class="picker__field">
+      <span class="picker__label">Comparison</span>
+      <select class="picker__select" data-explorer-pair>
+        <option value="FSR 1.0 vs QuickSRNet — 4x">FSR 1.0 vs QuickSRNet — 4x</option><option value="TAAU vs QuickSRNet — 4x">TAAU vs QuickSRNet — 4x</option><option value="Native vs QuickSRNet — 4x">Native vs QuickSRNet — 4x</option><option value="TAA off vs on — 4x">TAA off vs on — 4x</option><option value="FSR 1.0 vs QuickSRNet — 2x">FSR 1.0 vs QuickSRNet — 2x</option><option value="TAAU vs QuickSRNet — 2x">TAAU vs QuickSRNet — 2x</option><option value="Native vs QuickSRNet — 2x">Native vs QuickSRNet — 2x</option><option value="TAA off vs on — 2x">TAA off vs on — 2x</option>
+      </select>
+    </label>
+  </div>
+  <div class="compare" data-compare data-split="50" data-zoom="1" data-loupe>
+    <div class="compare__stage">
+      <img class="compare__img compare__img--b" src="assets/base1_3/7_ai_4x_taa.webp" alt="QuickSRNet 4x, TAA on &mdash; base1 — whole frame"
+           width="1600" height="934" decoding="async" data-loupe-src="assets/base1_3/7_ai_4x_taa@hi.webp">
+      <img class="compare__img compare__img--a" src="assets/base1_3/6_fsr_25.webp" alt="FSR 1.0 from 25% render &mdash; base1 — whole frame"
+           width="1600" height="934" decoding="async" data-loupe-src="assets/base1_3/6_fsr_25@hi.webp">
+      <button class="tag tag--a" type="button" data-snap="0">FSR 4x</button>
+      <button class="tag tag--b" type="button" data-snap="100">AI 4x</button>
+      <button class="loupe-toggle" type="button" data-loupe-toggle aria-pressed="true"
+              title="Magnifier (press M)">
+              <svg class="loupe-toggle__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <circle cx="6.8" cy="6.8" r="4.3" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M10.1 10.1 14 14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                <path class="loupe-toggle__slash" d="M2.4 13.6 13.6 2.4" stroke="currentColor"
+                      stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+              <span class="loupe-toggle__text">Lens</span>
+            </button>
+
+      <button class="compare__handle" type="button" role="slider" aria-orientation="vertical"
+              aria-label="Reveal FSR 1.0 from 25% render against QuickSRNet 4x, TAA on"
+              aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+        <span class="compare__grip" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+  <figcaption><p>Drag the divider, click a corner label to snap, hover to magnify.
+<strong>2x is a draw. 4x is the clearest win. Native is still ahead.</strong> TAA off is the largest gap of
+all — and none of that one is the model changing.</p></figcaption>
+  <script type="application/json" data-explorer-data>{"views":[{"id":"base1_3","label":"base1 \u2014 whole frame","crop":false,"zoom":1,"w":1600,"h":934},{"id":"base1_3:sign","label":"base1 \u2014 sign","crop":true,"zoom":3,"w":768,"h":768},{"id":"base1_3:lamp","label":"base1 \u2014 lamp","crop":true,"zoom":3,"w":768,"h":768},{"id":"city2_4","label":"city2 \u2014 whole frame","crop":false,"zoom":1,"w":1600,"h":934},{"id":"city2_4:console","label":"city2 \u2014 console","crop":true,"zoom":3,"w":768,"h":768},{"id":"city2_4:arch","label":"city2 \u2014 arch","crop":true,"zoom":3,"w":768,"h":768},{"id":"space_7","label":"space \u2014 whole frame","crop":false,"zoom":1,"w":1600,"h":934},{"id":"space_7:grating","label":"space \u2014 grating","crop":true,"zoom":3,"w":768,"h":768},{"id":"space_7:vents","label":"space \u2014 vents","crop":true,"zoom":3,"w":768,"h":768},{"id":"train_11","label":"train \u2014 whole frame","crop":false,"zoom":1,"w":1600,"h":934},{"id":"train_11:corridor","label":"train \u2014 corridor","crop":true,"zoom":3,"w":768,"h":768},{"id":"train_11:lamp","label":"train \u2014 lamp","crop":true,"zoom":3,"w":768,"h":768}],"pairs":[{"label":"FSR 1.0 vs QuickSRNet \u2014 4x","left":"6_fsr_25","right":"7_ai_4x_taa","left_short":"FSR 4x","right_short":"AI 4x","left_label":"FSR 1.0 from 25% render","right_label":"QuickSRNet 4x, TAA on"},{"label":"TAAU vs QuickSRNet \u2014 4x","left":"5_taau_25","right":"7_ai_4x_taa","left_short":"TAAU 4x","right_short":"AI 4x","left_label":"TAAU from 25% render","right_label":"QuickSRNet 4x, TAA on"},{"label":"Native vs QuickSRNet \u2014 4x","left":"0_native_100","right":"7_ai_4x_taa","left_short":"Native","right_short":"AI 4x","left_label":"Native, no upscaling","right_label":"QuickSRNet 4x, TAA on"},{"label":"TAA off vs on \u2014 4x","left":"8_ai_4x_notaa","right":"7_ai_4x_taa","left_short":"AI 4x, no TAA","right_short":"AI 4x","left_label":"QuickSRNet 4x, TAA off","right_label":"QuickSRNet 4x, TAA on"},{"label":"FSR 1.0 vs QuickSRNet \u2014 2x","left":"2_fsr_50","right":"3_ai_2x_taa","left_short":"FSR 2x","right_short":"AI 2x","left_label":"FSR 1.0 from 50% render","right_label":"QuickSRNet 2x, TAA on"},{"label":"TAAU vs QuickSRNet \u2014 2x","left":"1_taau_50","right":"3_ai_2x_taa","left_short":"TAAU 2x","right_short":"AI 2x","left_label":"TAAU from 50% render","right_label":"QuickSRNet 2x, TAA on"},{"label":"Native vs QuickSRNet \u2014 2x","left":"0_native_100","right":"3_ai_2x_taa","left_short":"Native","right_short":"AI 2x","left_label":"Native, no upscaling","right_label":"QuickSRNet 2x, TAA on"},{"label":"TAA off vs on \u2014 2x","left":"4_ai_2x_notaa","right":"3_ai_2x_taa","left_short":"AI 2x, no TAA","right_short":"AI 2x","left_label":"QuickSRNet 2x, TAA off","right_label":"QuickSRNet 2x, TAA on"}],"urls":{"base1_3":{"6_fsr_25":["assets/base1_3/6_fsr_25.webp","assets/base1_3/6_fsr_25@hi.webp"],"7_ai_4x_taa":["assets/base1_3/7_ai_4x_taa.webp","assets/base1_3/7_ai_4x_taa@hi.webp"],"5_taau_25":["assets/base1_3/5_taau_25.webp","assets/base1_3/5_taau_25@hi.webp"],"0_native_100":["assets/base1_3/0_native_100.webp","assets/base1_3/0_native_100@hi.webp"],"8_ai_4x_notaa":["assets/base1_3/8_ai_4x_notaa.webp","assets/base1_3/8_ai_4x_notaa@hi.webp"],"2_fsr_50":["assets/base1_3/2_fsr_50.webp","assets/base1_3/2_fsr_50@hi.webp"],"3_ai_2x_taa":["assets/base1_3/3_ai_2x_taa.webp","assets/base1_3/3_ai_2x_taa@hi.webp"],"1_taau_50":["assets/base1_3/1_taau_50.webp","assets/base1_3/1_taau_50@hi.webp"],"4_ai_2x_notaa":["assets/base1_3/4_ai_2x_notaa.webp","assets/base1_3/4_ai_2x_notaa@hi.webp"]},"base1_3:sign":{"6_fsr_25":["assets/base1_3/6_fsr_25--sign.webp","assets/base1_3/6_fsr_25--sign.webp"],"7_ai_4x_taa":["assets/base1_3/7_ai_4x_taa--sign.webp","assets/base1_3/7_ai_4x_taa--sign.webp"],"5_taau_25":["assets/base1_3/5_taau_25--sign.webp","assets/base1_3/5_taau_25--sign.webp"],"0_native_100":["assets/base1_3/0_native_100--sign.webp","assets/base1_3/0_native_100--sign.webp"],"8_ai_4x_notaa":["assets/base1_3/8_ai_4x_notaa--sign.webp","assets/base1_3/8_ai_4x_notaa--sign.webp"],"2_fsr_50":["assets/base1_3/2_fsr_50--sign.webp","assets/base1_3/2_fsr_50--sign.webp"],"3_ai_2x_taa":["assets/base1_3/3_ai_2x_taa--sign.webp","assets/base1_3/3_ai_2x_taa--sign.webp"],"1_taau_50":["assets/base1_3/1_taau_50--sign.webp","assets/base1_3/1_taau_50--sign.webp"],"4_ai_2x_notaa":["assets/base1_3/4_ai_2x_notaa--sign.webp","assets/base1_3/4_ai_2x_notaa--sign.webp"]},"base1_3:lamp":{"6_fsr_25":["assets/base1_3/6_fsr_25--lamp.webp","assets/base1_3/6_fsr_25--lamp.webp"],"7_ai_4x_taa":["assets/base1_3/7_ai_4x_taa--lamp.webp","assets/base1_3/7_ai_4x_taa--lamp.webp"],"5_taau_25":["assets/base1_3/5_taau_25--lamp.webp","assets/base1_3/5_taau_25--lamp.webp"],"0_native_100":["assets/base1_3/0_native_100--lamp.webp","assets/base1_3/0_native_100--lamp.webp"],"8_ai_4x_notaa":["assets/base1_3/8_ai_4x_notaa--lamp.webp","assets/base1_3/8_ai_4x_notaa--lamp.webp"],"2_fsr_50":["assets/base1_3/2_fsr_50--lamp.webp","assets/base1_3/2_fsr_50--lamp.webp"],"3_ai_2x_taa":["assets/base1_3/3_ai_2x_taa--lamp.webp","assets/base1_3/3_ai_2x_taa--lamp.webp"],"1_taau_50":["assets/base1_3/1_taau_50--lamp.webp","assets/base1_3/1_taau_50--lamp.webp"],"4_ai_2x_notaa":["assets/base1_3/4_ai_2x_notaa--lamp.webp","assets/base1_3/4_ai_2x_notaa--lamp.webp"]},"city2_4":{"6_fsr_25":["assets/city2_4/6_fsr_25.webp","assets/city2_4/6_fsr_25@hi.webp"],"7_ai_4x_taa":["assets/city2_4/7_ai_4x_taa.webp","assets/city2_4/7_ai_4x_taa@hi.webp"],"5_taau_25":["assets/city2_4/5_taau_25.webp","assets/city2_4/5_taau_25@hi.webp"],"0_native_100":["assets/city2_4/0_native_100.webp","assets/city2_4/0_native_100@hi.webp"],"8_ai_4x_notaa":["assets/city2_4/8_ai_4x_notaa.webp","assets/city2_4/8_ai_4x_notaa@hi.webp"],"2_fsr_50":["assets/city2_4/2_fsr_50.webp","assets/city2_4/2_fsr_50@hi.webp"],"3_ai_2x_taa":["assets/city2_4/3_ai_2x_taa.webp","assets/city2_4/3_ai_2x_taa@hi.webp"],"1_taau_50":["assets/city2_4/1_taau_50.webp","assets/city2_4/1_taau_50@hi.webp"],"4_ai_2x_notaa":["assets/city2_4/4_ai_2x_notaa.webp","assets/city2_4/4_ai_2x_notaa@hi.webp"]},"city2_4:console":{"6_fsr_25":["assets/city2_4/6_fsr_25--console.webp","assets/city2_4/6_fsr_25--console.webp"],"7_ai_4x_taa":["assets/city2_4/7_ai_4x_taa--console.webp","assets/city2_4/7_ai_4x_taa--console.webp"],"5_taau_25":["assets/city2_4/5_taau_25--console.webp","assets/city2_4/5_taau_25--console.webp"],"0_native_100":["assets/city2_4/0_native_100--console.webp","assets/city2_4/0_native_100--console.webp"],"8_ai_4x_notaa":["assets/city2_4/8_ai_4x_notaa--console.webp","assets/city2_4/8_ai_4x_notaa--console.webp"],"2_fsr_50":["assets/city2_4/2_fsr_50--console.webp","assets/city2_4/2_fsr_50--console.webp"],"3_ai_2x_taa":["assets/city2_4/3_ai_2x_taa--console.webp","assets/city2_4/3_ai_2x_taa--console.webp"],"1_taau_50":["assets/city2_4/1_taau_50--console.webp","assets/city2_4/1_taau_50--console.webp"],"4_ai_2x_notaa":["assets/city2_4/4_ai_2x_notaa--console.webp","assets/city2_4/4_ai_2x_notaa--console.webp"]},"city2_4:arch":{"6_fsr_25":["assets/city2_4/6_fsr_25--arch.webp","assets/city2_4/6_fsr_25--arch.webp"],"7_ai_4x_taa":["assets/city2_4/7_ai_4x_taa--arch.webp","assets/city2_4/7_ai_4x_taa--arch.webp"],"5_taau_25":["assets/city2_4/5_taau_25--arch.webp","assets/city2_4/5_taau_25--arch.webp"],"0_native_100":["assets/city2_4/0_native_100--arch.webp","assets/city2_4/0_native_100--arch.webp"],"8_ai_4x_notaa":["assets/city2_4/8_ai_4x_notaa--arch.webp","assets/city2_4/8_ai_4x_notaa--arch.webp"],"2_fsr_50":["assets/city2_4/2_fsr_50--arch.webp","assets/city2_4/2_fsr_50--arch.webp"],"3_ai_2x_taa":["assets/city2_4/3_ai_2x_taa--arch.webp","assets/city2_4/3_ai_2x_taa--arch.webp"],"1_taau_50":["assets/city2_4/1_taau_50--arch.webp","assets/city2_4/1_taau_50--arch.webp"],"4_ai_2x_notaa":["assets/city2_4/4_ai_2x_notaa--arch.webp","assets/city2_4/4_ai_2x_notaa--arch.webp"]},"space_7":{"6_fsr_25":["assets/space_7/6_fsr_25.webp","assets/space_7/6_fsr_25@hi.webp"],"7_ai_4x_taa":["assets/space_7/7_ai_4x_taa.webp","assets/space_7/7_ai_4x_taa@hi.webp"],"5_taau_25":["assets/space_7/5_taau_25.webp","assets/space_7/5_taau_25@hi.webp"],"0_native_100":["assets/space_7/0_native_100.webp","assets/space_7/0_native_100@hi.webp"],"8_ai_4x_notaa":["assets/space_7/8_ai_4x_notaa.webp","assets/space_7/8_ai_4x_notaa@hi.webp"],"2_fsr_50":["assets/space_7/2_fsr_50.webp","assets/space_7/2_fsr_50@hi.webp"],"3_ai_2x_taa":["assets/space_7/3_ai_2x_taa.webp","assets/space_7/3_ai_2x_taa@hi.webp"],"1_taau_50":["assets/space_7/1_taau_50.webp","assets/space_7/1_taau_50@hi.webp"],"4_ai_2x_notaa":["assets/space_7/4_ai_2x_notaa.webp","assets/space_7/4_ai_2x_notaa@hi.webp"]},"space_7:grating":{"6_fsr_25":["assets/space_7/6_fsr_25--grating.webp","assets/space_7/6_fsr_25--grating.webp"],"7_ai_4x_taa":["assets/space_7/7_ai_4x_taa--grating.webp","assets/space_7/7_ai_4x_taa--grating.webp"],"5_taau_25":["assets/space_7/5_taau_25--grating.webp","assets/space_7/5_taau_25--grating.webp"],"0_native_100":["assets/space_7/0_native_100--grating.webp","assets/space_7/0_native_100--grating.webp"],"8_ai_4x_notaa":["assets/space_7/8_ai_4x_notaa--grating.webp","assets/space_7/8_ai_4x_notaa--grating.webp"],"2_fsr_50":["assets/space_7/2_fsr_50--grating.webp","assets/space_7/2_fsr_50--grating.webp"],"3_ai_2x_taa":["assets/space_7/3_ai_2x_taa--grating.webp","assets/space_7/3_ai_2x_taa--grating.webp"],"1_taau_50":["assets/space_7/1_taau_50--grating.webp","assets/space_7/1_taau_50--grating.webp"],"4_ai_2x_notaa":["assets/space_7/4_ai_2x_notaa--grating.webp","assets/space_7/4_ai_2x_notaa--grating.webp"]},"space_7:vents":{"6_fsr_25":["assets/space_7/6_fsr_25--vents.webp","assets/space_7/6_fsr_25--vents.webp"],"7_ai_4x_taa":["assets/space_7/7_ai_4x_taa--vents.webp","assets/space_7/7_ai_4x_taa--vents.webp"],"5_taau_25":["assets/space_7/5_taau_25--vents.webp","assets/space_7/5_taau_25--vents.webp"],"0_native_100":["assets/space_7/0_native_100--vents.webp","assets/space_7/0_native_100--vents.webp"],"8_ai_4x_notaa":["assets/space_7/8_ai_4x_notaa--vents.webp","assets/space_7/8_ai_4x_notaa--vents.webp"],"2_fsr_50":["assets/space_7/2_fsr_50--vents.webp","assets/space_7/2_fsr_50--vents.webp"],"3_ai_2x_taa":["assets/space_7/3_ai_2x_taa--vents.webp","assets/space_7/3_ai_2x_taa--vents.webp"],"1_taau_50":["assets/space_7/1_taau_50--vents.webp","assets/space_7/1_taau_50--vents.webp"],"4_ai_2x_notaa":["assets/space_7/4_ai_2x_notaa--vents.webp","assets/space_7/4_ai_2x_notaa--vents.webp"]},"train_11":{"6_fsr_25":["assets/train_11/6_fsr_25.webp","assets/train_11/6_fsr_25@hi.webp"],"7_ai_4x_taa":["assets/train_11/7_ai_4x_taa.webp","assets/train_11/7_ai_4x_taa@hi.webp"],"5_taau_25":["assets/train_11/5_taau_25.webp","assets/train_11/5_taau_25@hi.webp"],"0_native_100":["assets/train_11/0_native_100.webp","assets/train_11/0_native_100@hi.webp"],"8_ai_4x_notaa":["assets/train_11/8_ai_4x_notaa.webp","assets/train_11/8_ai_4x_notaa@hi.webp"],"2_fsr_50":["assets/train_11/2_fsr_50.webp","assets/train_11/2_fsr_50@hi.webp"],"3_ai_2x_taa":["assets/train_11/3_ai_2x_taa.webp","assets/train_11/3_ai_2x_taa@hi.webp"],"1_taau_50":["assets/train_11/1_taau_50.webp","assets/train_11/1_taau_50@hi.webp"],"4_ai_2x_notaa":["assets/train_11/4_ai_2x_notaa.webp","assets/train_11/4_ai_2x_notaa@hi.webp"]},"train_11:corridor":{"6_fsr_25":["assets/train_11/6_fsr_25--corridor.webp","assets/train_11/6_fsr_25--corridor.webp"],"7_ai_4x_taa":["assets/train_11/7_ai_4x_taa--corridor.webp","assets/train_11/7_ai_4x_taa--corridor.webp"],"5_taau_25":["assets/train_11/5_taau_25--corridor.webp","assets/train_11/5_taau_25--corridor.webp"],"0_native_100":["assets/train_11/0_native_100--corridor.webp","assets/train_11/0_native_100--corridor.webp"],"8_ai_4x_notaa":["assets/train_11/8_ai_4x_notaa--corridor.webp","assets/train_11/8_ai_4x_notaa--corridor.webp"],"2_fsr_50":["assets/train_11/2_fsr_50--corridor.webp","assets/train_11/2_fsr_50--corridor.webp"],"3_ai_2x_taa":["assets/train_11/3_ai_2x_taa--corridor.webp","assets/train_11/3_ai_2x_taa--corridor.webp"],"1_taau_50":["assets/train_11/1_taau_50--corridor.webp","assets/train_11/1_taau_50--corridor.webp"],"4_ai_2x_notaa":["assets/train_11/4_ai_2x_notaa--corridor.webp","assets/train_11/4_ai_2x_notaa--corridor.webp"]},"train_11:lamp":{"6_fsr_25":["assets/train_11/6_fsr_25--lamp.webp","assets/train_11/6_fsr_25--lamp.webp"],"7_ai_4x_taa":["assets/train_11/7_ai_4x_taa--lamp.webp","assets/train_11/7_ai_4x_taa--lamp.webp"],"5_taau_25":["assets/train_11/5_taau_25--lamp.webp","assets/train_11/5_taau_25--lamp.webp"],"0_native_100":["assets/train_11/0_native_100--lamp.webp","assets/train_11/0_native_100--lamp.webp"],"8_ai_4x_notaa":["assets/train_11/8_ai_4x_notaa--lamp.webp","assets/train_11/8_ai_4x_notaa--lamp.webp"],"2_fsr_50":["assets/train_11/2_fsr_50--lamp.webp","assets/train_11/2_fsr_50--lamp.webp"],"3_ai_2x_taa":["assets/train_11/3_ai_2x_taa--lamp.webp","assets/train_11/3_ai_2x_taa--lamp.webp"],"1_taau_50":["assets/train_11/1_taau_50--lamp.webp","assets/train_11/1_taau_50--lamp.webp"],"4_ai_2x_notaa":["assets/train_11/4_ai_2x_notaa--lamp.webp","assets/train_11/4_ai_2x_notaa--lamp.webp"]}}}</script>
+</figure>
+
+    </div>
+  </div>
+</section>
+<section class="slide slide--figure"
+         id="s4" data-slide="4" data-num="4" data-section="optiscaler"
+         role="group" aria-roledescription="slide" aria-label="Slide 4 of 31">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      
+      <h2 class="slide__title">OptiScaler</h2>
+      <p class="lead">The same 8-bit graph, in a game whose source we do not have.</p>
+    </header>
+    <div class="slide__body">
+<figure class="fig" id="cmp2">
+  <div class="compare" data-compare data-split="50" data-zoom="1">
+    <div class="compare__stage">
+      <img class="compare__img compare__img--b" src="assets/firmament/9_opti_npu_2x.webp" alt="QuickSRNet 2x on the Hexagon NPU, through OptiScaler &mdash; Firmament — the Keeper's workshop"
+           width="1600" height="1000" loading="lazy" decoding="async" data-loupe-src="assets/firmament/9_opti_npu_2x.webp">
+      <img class="compare__img compare__img--a" src="assets/firmament/10_opti_fsr_2x.webp" alt="FSR 3.1.5 on the Adreno GPU, through OptiScaler &mdash; Firmament — the Keeper's workshop"
+           width="1600" height="1000" loading="lazy" decoding="async" data-loupe-src="assets/firmament/10_opti_fsr_2x.webp">
+      <button class="tag tag--a" type="button" data-snap="0">FSR 3.1</button>
+      <button class="tag tag--b" type="button" data-snap="100">NPU 2x</button>
+      
+      <button class="compare__handle" type="button" role="slider" aria-orientation="vertical"
+              aria-label="Reveal FSR 3.1.5 on the Adreno GPU, through OptiScaler against QuickSRNet 2x on the Hexagon NPU, through OptiScaler"
+              aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+        <span class="compare__grip" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+  <figcaption><p><strong>Firmament, 960x600 → 1920x1200 on a Snapdragon X Elite.</strong> No source, no per-title mod — OptiScaler
+swaps the upscaler the game already exposes.</p>
+<p>FSR 3.1.5, Adreno GPU: <strong>23.48 ms / 42.6 fps</strong>. QuickSRNet 2x, Hexagon NPU: <strong>18.20 ms / 55.0 fps</strong>.
+<em>Two captures seconds apart, not a matched pair.</em></p></figcaption>
+</figure>
+
+    </div>
+  </div>
+</section>
+<section class="slide"
+         id="s5" data-slide="5" data-num="5" data-section="snapdragon"
+         role="group" aria-roledescription="slide" aria-label="Slide 5 of 31">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      
+      <h2 class="slide__title">GameNative</h2>
+      <p class="lead">Galaxy S25 Ultra — Snapdragon 8 Elite, Adreno 830, Hexagon HTP V79. Windows games, under wine, reconstructed on the NPU.</p>
+    </header>
+    <div class="slide__body">
+<p>The same hook as OptiScaler, one layer lower: <strong>replace Intel&rsquo;s <code>libxess.dll</code></strong> and the game hands
+over its whole G-buffer — colour, depth, motion vectors, jitter. It is the one interception point
+that survives <strong>ARM64EC</strong> translation, where runtime code patching does not.</p>
+<table>
+<thead>
+<tr>
+<th>Running today</th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SGSR 1.0</strong></td>
+<td>Half-Life 2, D3D9 → DXVK</td>
+<td>640x480 → 1280x720</td>
+</tr>
+<tr>
+<td><strong>SGSR 2.0</strong></td>
+<td>The Witcher 3, D3D12 → vkd3d</td>
+<td>~1 ms both passes</td>
+</tr>
+<tr>
+<td><strong>Arm NSS</strong></td>
+<td>in the game&rsquo;s own process</td>
+<td><strong>2.3 ms</strong> on the Hexagon NPU</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The Witcher 3: 14–25 fps, zero changes to the game</strong> — and GPU-bound at 72–75% utilisation, which
+is exactly why reconstruction belongs on the NPU.</p>
+    </div>
+  </div>
+</section>
+<section class="slide slide--end"
+         id="s6" data-slide="6" data-num="6" data-section="end"
+         role="group" aria-roledescription="slide" aria-label="Slide 6 of 31">
+  <div class="slide__inner prose">
+    <p class="slide__eyebrow">Colophon</p>
+    <p class="slide__colophon">Q2RTX comparison frames captured with the upscaler_compare.cfg sweep, all at display resolution so they diff directly against each other.</p>
+  </div>
+</section>
+<section class="slide slide--appendix"
+         id="s7" data-slide="7" data-num="A1" data-section="premise" data-appendix
+         role="group" aria-roledescription="slide" aria-label="Slide 7 of 31">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      
+      <h2 class="slide__title">The premise</h2>
+      <p class="lead">Path tracing costs what it costs per pixel. The cheapest way to buy frames is to render fewer of them and reconstruct the rest.</p>
+    </header>
+    <div class="slide__body">
+<p>There is no cheap detail knob: the lighting <em>is</em> the expensive part, so the only real lever is
+resolution.</p>
+<p><strong>Q2RTX already does this twice, by hand:</strong></p>
+<ul>
+<li><strong>TAAU</strong>, temporal — the existing TAA pass fed a smaller render. Near native standing still; moving, whatever its rejection heuristic throws out falls back to one low-res frame.</li>
+<li><strong>FSR 1.0</strong>, spatial — two compute passes, EASU then RCAS. No history, no motion vectors, nothing to reject.</li>
+</ul>
+<p>Neither is strictly better than the other, which is what makes them a useful pair to measure
+against. So: what does a small neural net do instead — and can it run on the NPU, hardware
+already in the machine and sitting idle?</p>
+<p><strong>Answer: yes.</strong> 460 KB model, 8-bit, entirely on the Hexagon NPU, once per frame, zero GPU compute
+budget. <strong>Getting there took more graph surgery than training</strong> — which is most of what follows.</p>
+    </div>
+  </div>
+</section>
+<section class="slide slide--appendix"
+         id="s8" data-slide="8" data-num="A2" data-section="model" data-appendix
+         role="group" aria-roledescription="slide" aria-label="Slide 8 of 31">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      
+      <h2 class="slide__title">The model</h2>
+      <p class="lead">QuickSRNet Large — small, boring, and quantizes well. All three matter more than peak quality.</p>
+    </header>
+    <div class="slide__body">
+<p>From Qualcomm&rsquo;s AI Hub zoo: 64 channels, 11 intermediate 3x3 convolutions, a final <code>PixelShuffle</code>,
+<strong>~436 K parameters</strong>. No attention, no normalisation, <code>Hardtanh(0, 1)</code> instead of ReLU — and the
+limitations are the point, because a fixed activation range leaves quantization nothing to estimate
+and every op is one the Hexagon NPU already implements.</p>
+<p><strong>Trained</strong> on DIV2K photographs — L1, Adam, 50 epochs, on a Radeon under ROCm.
+<strong>It has never seen a path-traced frame.</strong></p>
+<p><strong>Quantized</strong> to int8 afterwards, not during — 1.75 MB down to <strong>0.47 MB</strong>. <strong>Per-channel weights
+are worth 5.3 dB</strong> over per-tensor; no other setting moved the number. The same flag decided Arm NSS
+on the phone, where per-tensor collapsed one output head to 0.26 correlation while the other still
+read 0.996 — <strong>one healthy metric proves nothing.</strong></p>
+    </div>
+  </div>
+</section>
+<section class="slide slide--appendix"
+         id="s9" data-slide="9" data-num="A3" data-section="model" data-appendix
+         role="group" aria-roledescription="slide" aria-label="Slide 9 of 31">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      <p class="slide__eyebrow">The model</p>
+      <h2 class="slide__title">Two edits, neither of them training</h2>
+      
+    </header>
+    <div class="slide__body">
+<p><strong>Widened to RGBA.</strong> The export routes alpha <em>around</em> the network in unquantized ops, which QNN HTP
+rejects outright — error <strong>3110</strong>, no session at all. Fixed by widening the convolutions feeding
+<code>DepthToSpace</code> to <code>4*s²</code> channels with zero weights on the new plane: constant alpha 255, colour
+<strong>bit-identical</strong>.</p>
+<p><strong>Given free H and W.</strong> The stock export is <code>1x3x128x128</code>, and a fixed shape means tiling — 12 serial
+dispatches a frame at quarter resolution, 510 at viewsize 200, so the frame budget moves with a
+setting. <strong>The shipped models take <code>[1, H, W, 4]</code>, NHWC RGBA: one inference, whole frame, any
+resolution</strong> — and that is byte-for-byte a packed <code>R8G8B8A8</code> image, so both pack and unpack compute
+shaders were deleted.</p>
+    </div>
+  </div>
+</section>
+<section class="slide slide--appendix"
+         id="s10" data-slide="10" data-num="A4" data-section="appendix-baselines" data-appendix
+         role="group" aria-roledescription="slide" aria-label="Slide 10 of 31">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      <p class="slide__eyebrow">Baselines in full</p>
+      <h2 class="slide__title">TAAU — temporal</h2>
+      
+    </header>
+    <div class="slide__body">
+<ul>
+<li>Reuses the existing TAA pass: jittered samples accumulate into a history buffer.</li>
+<li>Feed it a smaller render and it becomes an upsampler.</li>
+<li>Blend weight <code>flt_taa_history_weight</code> = 0.95, so old history decays as <code>0.95^N</code>.</li>
+<li><strong>Standing still:</strong> excellent, converges near native.</li>
+<li><strong>Moving:</strong> only motion vectors and a rejection heuristic — whatever it rejects falls back to one low-res frame.</li>
+</ul>
+    </div>
+  </div>
+</section>
+<section class="slide slide--appendix"
+         id="s11" data-slide="11" data-num="A5" data-section="appendix-baselines" data-appendix
+         role="group" aria-roledescription="slide" aria-label="Slide 11 of 31">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      <p class="slide__eyebrow">Baselines in full</p>
+      <h2 class="slide__title">FSR 1.0 — spatial</h2>
+      
+    </header>
+    <div class="slide__body">
+<ul>
+<li>Two compute passes: EASU (edge-adaptive resample) → RCAS (sharpen).</li>
+<li><code>src/refresh/vkpt/fsr.c</code> builds four pipelines, each in FP16/FP32 and SDR/HDR.</li>
+<li>Single-frame: no history, no motion vectors, nothing to reject.</li>
+</ul>
+<p>Both hang off one cvar, so the three paths are mutually exclusive by construction:</p>
+<pre><code>flt_upscaling   0  none
+                1  AMD FSR 1.0
+                2  QuickSRNet Large 2x
+                3  QuickSRNet Large 4x
+</code></pre>
+    </div>
+  </div>
+</section>
+<section class="slide slide--figure slide--appendix"
+         id="s12" data-slide="12" data-num="A6" data-section="appendix-baselines" data-appendix
+         role="group" aria-roledescription="slide" aria-label="Slide 12 of 31">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      <p class="slide__eyebrow">Baselines in full</p>
+      <h2 class="slide__title">The two of them, 1:1</h2>
+      
+    </header>
+    <div class="slide__body">
+<figure class="fig fig--pixelated" id="cmp3">
+  <div class="compare" data-compare data-split="50" data-zoom="3" data-loupe>
+    <div class="compare__stage">
+      <img class="compare__img compare__img--b" src="assets/space_7/6_fsr_25--grating.webp" alt="FSR 1.0 from 25% render &mdash; space — dark corridor, strip lighting"
+           width="768" height="768" loading="lazy" decoding="async" data-loupe-src="assets/space_7/6_fsr_25--grating.webp">
+      <img class="compare__img compare__img--a" src="assets/space_7/5_taau_25--grating.webp" alt="TAAU from 25% render &mdash; space — dark corridor, strip lighting"
+           width="768" height="768" loading="lazy" decoding="async" data-loupe-src="assets/space_7/5_taau_25--grating.webp">
+      <button class="tag tag--a" type="button" data-snap="0">TAAU 4x</button>
+      <button class="tag tag--b" type="button" data-snap="100">FSR 4x</button>
+      <button class="loupe-toggle" type="button" data-loupe-toggle aria-pressed="true"
+              title="Magnifier (press M)">
+              <svg class="loupe-toggle__icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <circle cx="6.8" cy="6.8" r="4.3" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M10.1 10.1 14 14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                <path class="loupe-toggle__slash" d="M2.4 13.6 13.6 2.4" stroke="currentColor"
+                      stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+              <span class="loupe-toggle__text">Lens</span>
+            </button>
+
+      <button class="compare__handle" type="button" role="slider" aria-orientation="vertical"
+              aria-label="Reveal TAAU from 25% render against FSR 1.0 from 25% render"
+              aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+        <span class="compare__grip" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+  <figcaption><p>Both existing options at 25% render cost, 1:1. <strong>Left:</strong> TAAU. <strong>Right:</strong> FSR 1.0.
+FSR resolves more of the floor grating but amplifies detail that is only partly real — visibly noisier.
+TAAU is cleaner and flatter. Neither is strictly better.</p></figcaption>
+</figure>
+
+    </div>
+  </div>
+</section>
+<section class="slide slide--appendix"
+         id="s13" data-slide="13" data-num="A7" data-section="appendix-training" data-appendix
+         role="group" aria-roledescription="slide" aria-label="Slide 13 of 31">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      <p class="slide__eyebrow">Training in full</p>
+      <h2 class="slide__title">The training recipe</h2>
+      
+    </header>
+    <div class="slide__body">
+<p><strong>Trained on photographs, not Quake II frames.</strong> The network has never seen a path-traced frame,
+a denoiser output, or a TAA history buffer. Every comparison in the talk is a domain-mismatched model.</p>
+<p>The recipe is unremarkable, on purpose:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Loss</td>
+<td>L1</td>
+</tr>
+<tr>
+<td>Optimizer</td>
+<td>Adam, weight decay 0</td>
+</tr>
+<tr>
+<td>Learning rate</td>
+<td>1e-4, cosine annealed</td>
+</tr>
+<tr>
+<td>Epochs</td>
+<td>50</td>
+</tr>
+<tr>
+<td>Batch size</td>
+<td>16</td>
+</tr>
+<tr>
+<td>Split</td>
+<td>95 / 5, deterministic seed</td>
+</tr>
+<tr>
+<td>Augmentation</td>
+<td>h-flip, v-flip, <code>rot90</code> — applied to both images of a pair</td>
+</tr>
+</tbody>
+</table>
+<p>Validation uses the YUV-weighted PSNR from the AI Hub model cards, so numbers stay comparable
+with published results.</p>
+    </div>
+  </div>
+</section>
+<section class="slide slide--appendix"
+         id="s14" data-slide="14" data-num="A8" data-section="appendix-training" data-appendix
+         role="group" aria-roledescription="slide" aria-label="Slide 14 of 31">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      <p class="slide__eyebrow">Training in full</p>
+      <h2 class="slide__title">The rig</h2>
+      
+    </header>
+    <div class="slide__body">
+<ul>
+<li><strong>Radeon RX 7800 XT</strong> (<code>gfx1101</code>), <strong>ROCm 7.0</strong>, <code>torch 2.10.0+rocm7.0</code></li>
+<li>Ryzen iGPU (<code>gfx1036</code>) can&rsquo;t run these kernels → scripts pin <code>HIP_VISIBLE_DEVICES=0</code></li>
+<li>Gotcha: <code>triton-rocm</code> only exists on the PyTorch index, never PyPI — a resolver that reaches PyPI fails</li>
+<li>Worse gotcha: forget to pin <code>torch</code> and the resolver satisfies <code>torch&gt;=2.4</code> with the <strong>CUDA</strong> build</li>
+</ul>
+<p>Trained on AMD, deployed on a Qualcomm NPU, Nvidia-authored renderer in between.
+None of the three vendors&rsquo; proprietary stacks are in the inference path.</p>
+    </div>
+  </div>
+</section>
+<section class="slide slide--appendix"
+         id="s15" data-slide="15" data-num="A9" data-section="appendix-training" data-appendix
+         role="group" aria-roledescription="slide" aria-label="Slide 15 of 31">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      <p class="slide__eyebrow">Training in full</p>
+      <h2 class="slide__title">Quantization, measured</h2>
+      
+    </header>
+    <div class="slide__body">
+<p>Converted with ONNX Runtime <code>quantize_static</code>, QDQ format: <strong>activations</strong> uint8 asymmetric,
+<strong>weights</strong> int8 symmetric per output channel, <strong>calibration</strong> MinMax over 256 real low-resolution
+frames, opset 17, shape-inferred and pre-processed first. Post-training, not quantization-aware —
+no fake-quant nodes in the loop. It simply survives well enough.</p>
+<table>
+<thead>
+<tr>
+<th>Build</th>
+<th>PSNR</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PyTorch, float32</td>
+<td>41.30 dB</td>
+<td>—</td>
+</tr>
+<tr>
+<td>ONNX, float32</td>
+<td>41.30 dB</td>
+<td>1.75 MB</td>
+</tr>
+<tr>
+<td>ONNX, int8, <strong>per-channel</strong> weights</td>
+<td><strong>39.93 dB</strong></td>
+<td>0.47 MB</td>
+</tr>
+<tr>
+<td>ONNX, int8, per-tensor weights</td>
+<td>34.53 dB</td>
+<td>0.47 MB</td>
+</tr>
+</tbody>
+</table>
+<p><em>Measured on the DIV2K validation split, not on Quake II frames — this is the cost of quantization,
+not a claim about in-game quality.</em></p>
+<ul>
+<li>Float export is <strong>exact</strong> — ONNX and PyTorch agree to two decimals, so any difference is quantization alone</li>
+<li>Per-channel is worth <strong>5.3 dB</strong> — an enormous margin for a boolean</li>
+<li>Calibration method (minmax / entropy / percentile) made <strong>no measurable difference</strong></li>
+</ul>
+    </div>
+  </div>
+</section>
+<section class="slide slide--appendix"
+         id="s16" data-slide="16" data-num="A10" data-section="appendix-surgery" data-appendix
+         role="group" aria-roledescription="slide" aria-label="Slide 16 of 31">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      <p class="slide__eyebrow">Graph surgery in full</p>
+      <h2 class="slide__title">What the alpha branch did</h2>
+      
+    </header>
+    <div class="slide__body">
+<p>The exported model takes RGB and routes alpha around the network in a side branch of <em>unquantized</em>
+uint8 ops:</p>
+<pre><code>image -&gt; Slice[3:4] -&gt; Tile -&gt; DepthToSpace -&gt; Concat -&gt; upscaled_image
+</code></pre>
+<ul>
+<li>No quantization encodings on those tensors → QNN HTP rejects <code>Tile</code>, <code>DepthToSpace</code> and <code>Concat</code> with <code>backendValidateOpConfig()</code> error <strong>3110</strong></li>
+<li>By then ORT&rsquo;s layout transformer has rewritten <code>DepthToSpace</code> into its internal NHWC domain, which has no CPU kernel</li>
+<li>So there is no fallback — the session fails outright:</li>
+</ul>
+<pre><code>Node '/DepthToSpace_token_90' OpType:DepthToSpace with domain:
+com.ms.internal.nhwc was inserted using the NHWC format as requested by
+QNNExecutionProvider, but was not selected by that EP.
+</code></pre>
+    </div>
+  </div>
+</section>
+<section class="slide slide--appendix"
+         id="s17" data-slide="17" data-num="A11" data-section="appendix-surgery" data-appendix
+         role="group" aria-roledescription="slide" aria-label="Slide 17 of 31">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      <p class="slide__eyebrow">Graph surgery in full</p>
+      <h2 class="slide__title">What tiling cost</h2>
+      
+    </header>
+    <div class="slide__body">
+<p>First working version ran the stock shape: <code>1x3x128x128</code> in, NCHW. A fixed shape means <strong>tiling</strong>,
+and tiles run serially, one inference each. At 1080p:</p>
+<table>
+<thead>
+<tr>
+<th>Render scale</th>
+<th>Tiles per frame</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>viewsize 25</td>
+<td>12</td>
+</tr>
+<tr>
+<td>viewsize 100</td>
+<td>135</td>
+</tr>
+<tr>
+<td>viewsize 200</td>
+<td>510</td>
+</tr>
+</tbody>
+</table>
+<p>Every tile is its own dispatch with its own setup cost, and the count moves with resolution —
+so the frame budget becomes a function of a setting rather than a constant.</p>
+    </div>
+  </div>
+</section>
+<section class="slide slide--appendix"
+         id="s18" data-slide="18" data-num="A12" data-section="appendix-surgery" data-appendix
+         role="group" aria-roledescription="slide" aria-label="Slide 18 of 31">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      <p class="slide__eyebrow">Graph surgery in full</p>
+      <h2 class="slide__title">Getting to NHWC</h2>
+      
+    </header>
+    <div class="slide__body">
+<p>Getting to NHWC is a wrap: <code>Transpose</code> nodes on the graph&rsquo;s I/O, which ORT&rsquo;s transpose optimizer
+folds against the NHWC graph the QNN EP was building anyway. The output-side one vanishes.
+The input-side one does not — the channel <code>Slice</code> blocks it — so it still runs on the CPU.</p>
+<p>The loader refuses anything that is not <code>[1, H, W, 4]</code>, deliberately: an NCHW model would load,
+run, and render colour bands.</p>
+    </div>
+  </div>
+</section>
+<section class="slide slide--appendix"
+         id="s19" data-slide="19" data-num="A13" data-section="appendix-surgery" data-appendix
+         role="group" aria-roledescription="slide" aria-label="Slide 19 of 31">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      <p class="slide__eyebrow">Graph surgery in full</p>
+      <h2 class="slide__title">Working in sRGB</h2>
+      
+    </header>
+    <div class="slide__body">
+<ul>
+<li>Tone mapping leaves the TAA output <strong>linear</strong></li>
+<li>Quantizing linear to 8 bits gives the model a transfer function it never trained on, and spends half the code words on highlights</li>
+<li>So round-trip images are <code>R8G8B8A8_SRGB</code> — hardware encodes in, decodes out</li>
+<li>Free, and it puts the model back in its training domain</li>
+</ul>
+    </div>
+  </div>
+</section>
+<section class="slide slide--appendix"
+         id="s20" data-slide="20" data-num="A14" data-section="appendix-integration" data-appendix
+         role="group" aria-roledescription="slide" aria-label="Slide 20 of 31">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      <p class="slide__eyebrow">Integration in full</p>
+      <h2 class="slide__title">The integration in full</h2>
+      
+    </header>
+    <div class="slide__body">
+<p>ONNX Runtime with Qualcomm&rsquo;s QNN execution provider, pointed at the HTP backend:</p>
+<pre><code class="language-c">const char *provider_keys[] = {
+    &quot;backend_path&quot;, &quot;htp_performance_mode&quot;,
+    &quot;htp_graph_finalization_optimization_mode&quot; };
+const char *provider_values[] = { &quot;QnnHtp.dll&quot;, &quot;high_performance&quot;, &quot;3&quot; };
+api-&gt;SessionOptionsAppendExecutionProvider(session_options, &quot;QNN&quot;, ...);
+</code></pre>
+<p>Two models ship, selected by the menu cvar: <code>quicksrnetlarge-2x-rgba-w8a8.onnx</code> and the 4x variant.</p>
+    </div>
+  </div>
+</section>
+<section class="slide slide--appendix"
+         id="s21" data-slide="21" data-num="A15" data-section="appendix-integration" data-appendix
+         role="group" aria-roledescription="slide" aria-label="Slide 21 of 31">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      <p class="slide__eyebrow">Integration in full</p>
+      <h2 class="slide__title">Pinning the shape</h2>
+      
+    </header>
+    <div class="slide__body">
+<p>The models declare free H and W; the HTP wants a static graph. So the extent is baked in at session creation:</p>
+<pre><code class="language-c">api-&gt;AddFreeDimensionOverrideByName(session_options, &quot;height&quot;, extent.height);
+api-&gt;AddFreeDimensionOverrideByName(session_options, &quot;width&quot;,  extent.width);
+</code></pre>
+<ul>
+<li>The session is now specific to that extent</li>
+<li>Changing resolution costs a full rebuild — <strong>seconds</strong>, the QNN EP finalizes the HTP graph from scratch</li>
+<li>So dynamic resolution scaling is <strong>refused</strong>, not merely slow</li>
+<li>Rebuilds are rate-limited, so dragging a resolution slider doesn&rsquo;t queue a dozen of them</li>
+</ul>
+    </div>
+  </div>
+</section>
+<section class="slide slide--appendix"
+         id="s22" data-slide="22" data-num="A16" data-section="appendix-integration" data-appendix
+         role="group" aria-roledescription="slide" aria-label="Slide 22 of 31">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      <p class="slide__eyebrow">Integration in full</p>
+      <h2 class="slide__title">Who picks the resolution</h2>
+      
+    </header>
+    <div class="slide__body">
+<ul>
+<li>Upscaler on → it chooses the render extent itself: <code>display / scale</code></li>
+<li>Output lands exactly on the display, final blit is a 1:1 copy</li>
+<li>The model&rsquo;s scale factor <strong>is</strong> the quality setting; <code>viewsize</code> does not apply</li>
+<li>Any other extent overshoots (wasted tensor) or undershoots (filtered back up)</li>
+<li><code>flt_upscaler_render_scale</code> overrides with a percentage — at 100 it&rsquo;s supersampling, not upscaling. Far too slow to play, but the clean way to see what the model does to an artifact-free frame.</li>
+</ul>
+    </div>
+  </div>
+</section>
+<section class="slide slide--appendix"
+         id="s23" data-slide="23" data-num="A17" data-section="appendix-integration" data-appendix
+         role="group" aria-roledescription="slide" aria-label="Slide 23 of 31">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      <p class="slide__eyebrow">Integration in full</p>
+      <h2 class="slide__title">Not waiting for it</h2>
+      
+    </header>
+    <div class="slide__body">
+<ul>
+<li>Round trip is pipelined <strong>one frame deep</strong>: frame N downloads into slot <code>N % 2</code>, frame N+1 runs inference on it</li>
+<li>The CPU waits on a fence the <em>previous</em> submit already signalled — no queue drain</li>
+<li>Transfer images are host-visible <code>LINEAR</code> Vulkan images the NPU and GPU both see as the same bytes → <strong>usually no copy at all</strong></li>
+<li>Falls back to staging buffers when row pitch ≠ <code>width * 4</code>, which is why render width is aligned to 16</li>
+</ul>
+    </div>
+  </div>
+</section>
+<section class="slide slide--appendix"
+         id="s24" data-slide="24" data-num="A18" data-section="appendix-integration" data-appendix
+         role="group" aria-roledescription="slide" aria-label="Slide 24 of 31">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      <p class="slide__eyebrow">Integration in full</p>
+      <h2 class="slide__title">Confirming it&rsquo;s real</h2>
+      
+    </header>
+    <div class="slide__body">
+<ul>
+<li><code>upscaler_npu_test</code> — hammers inference so NPU utilization shows in Task Manager</li>
+<li><code>upscaler_dump</code> — writes pre- and post-inference tensors of the next frame as PNGs</li>
+<li><code>flt_upscaler_verbose</code> — raises ORT logging to per-node EP assignment</li>
+</ul>
+<p>That last one is the authoritative answer to &ldquo;is this actually on the NPU&rdquo; — worth checking,
+because a graph that silently partitions back to the CPU still produces correct pixels.</p>
+    </div>
+  </div>
+</section>
+<section class="slide slide--appendix"
+         id="s25" data-slide="25" data-num="A19" data-section="appendix-comparisons" data-appendix
+         role="group" aria-roledescription="slide" aria-label="Slide 25 of 31">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      <p class="slide__eyebrow">More comparisons</p>
+      <h2 class="slide__title">How the frames were captured</h2>
+      
+    </header>
+    <div class="slide__body">
+<p>One console script drives the whole sweep: freeze the world (<code>cl_paused</code> — skips the server&rsquo;s game
+frame, so monsters, doors and particles stop without a map reload), disable DRS, hide console text,
+walk nine configurations.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>2x tier — render = display / 2</th>
+<th>4x tier — render = display / 4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Temporal</td>
+<td><code>1_taau_50</code></td>
+<td><code>5_taau_25</code></td>
+</tr>
+<tr>
+<td>Spatial</td>
+<td><code>2_fsr_50</code></td>
+<td><code>6_fsr_25</code></td>
+</tr>
+<tr>
+<td>Neural</td>
+<td><code>3_ai_2x_taa</code></td>
+<td><code>7_ai_4x_taa</code></td>
+</tr>
+<tr>
+<td>Neural, no TAA</td>
+<td><code>4_ai_2x_notaa</code></td>
+<td><code>8_ai_4x_notaa</code></td>
+</tr>
+</tbody>
+</table>
+<p>plus <code>0_native_100</code> as reference.</p>
+<ul>
+<li>Pairs are matched <strong>by construction</strong>: the neural upscaler picks its own extent and ignores <code>viewsize</code>, so 2x <em>is</em> the viewsize-50 cost and 4x <em>is</em> the viewsize-25 cost</li>
+<li><strong>120 rendered frames</strong> of settling between configs. Not arbitrary: <code>0.95^120 = 0.2%</code>, below one 8-bit code word (<code>1/255 = 0.39%</code>)</li>
+<li>At 60 frames the residual is 4.6% — visible. Every shot would carry a ghost of the previous setting</li>
+</ul>
+    </div>
+  </div>
+</section>
+<section class="slide slide--appendix"
+         id="s26" data-slide="26" data-num="A20" data-section="appendix-comparisons" data-appendix
+         role="group" aria-roledescription="slide" aria-label="Slide 26 of 31">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      <p class="slide__eyebrow">More comparisons</p>
+      <h2 class="slide__title">What TAA is doing for it</h2>
+      
+    </header>
+    <div class="slide__body">
+<ul>
+<li>The model is <strong>purely spatial</strong> — one frame in, one frame out, no history, no motion vectors</li>
+<li>So TAA is the only thing suppressing temporal noise before the model sees anything</li>
+<li>With <code>flt_taa 0</code> the pass still runs but passes the frame through untouched — still a valid frame, just un-antialiased</li>
+<li>Extent is pinned regardless, so the no-TAA shot lands on identical pixels with no session rebuild</li>
+</ul>
+    </div>
+  </div>
+</section>
+<section class="slide slide--appendix"
+         id="s27" data-slide="27" data-num="A21" data-section="appendix-snapdragon" data-appendix
+         role="group" aria-roledescription="slide" aria-label="Slide 27 of 31">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      <p class="slide__eyebrow">Snapdragon in full</p>
+      <h2 class="slide__title">Four walls, getting NSS onto the NPU</h2>
+      
+    </header>
+    <div class="slide__body">
+<p><strong>The model does not ship as ONNX.</strong> Arm publishes NSS as PyTorch weights and a compiled VGF. It was
+rebuilt from their model gym and the export validated against Arm&rsquo;s own reference tensors <em>before</em> it
+ever reached the device — <strong>0.9994 correlation</strong>.</p>
+<p><strong>Quantisation is not a checkbox.</strong> int8 per-channel is mandatory. Per-tensor quietly collapsed one
+output head to <strong>0.26</strong> correlation while the other still read 0.996 — <strong>a single healthy metric
+proves nothing.</strong> The same flag was worth 5.3 dB on QuickSRNet; it is the one setting that decides
+whether a small network survives 8 bits.</p>
+<p><strong>The NPU is not simply open.</strong> An app cannot open the DSP node directly, unsigned process domains
+must be enabled explicitly, and wine runs in a linker namespace where the vendor FastRPC libraries
+are unreachable until staged under <code>/data</code>.</p>
+<p><strong>Failure is silent.</strong> When QNN cannot reach the DSP, ONNX Runtime places every node on the CPU and
+reports success. <strong>Three measurements read as NPU results while running on the CPU.</strong> The bridge now
+refuses to start rather than fall back — the same reason Q2RTX exposes <code>flt_upscaler_verbose</code>.</p>
+    </div>
+  </div>
+</section>
+<section class="slide slide--appendix"
+         id="s28" data-slide="28" data-num="A22" data-section="appendix-snapdragon" data-appendix
+         role="group" aria-roledescription="slide" aria-label="Slide 28 of 31">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      <p class="slide__eyebrow">Snapdragon in full</p>
+      <h2 class="slide__title">Where the milliseconds went</h2>
+      
+    </header>
+    <div class="slide__body">
+<p>The DSP idles unless asked otherwise. One provider option is worth <strong>3.2x</strong>:</p>
+<table>
+<thead>
+<tr>
+<th><code>htp_performance_mode</code></th>
+<th>NSS inference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>default — never set</td>
+<td>7.51 ms</td>
+</tr>
+<tr>
+<td><code>balanced</code></td>
+<td>3.09 ms</td>
+</tr>
+<tr>
+<td><code>high_performance</code></td>
+<td>2.41 ms</td>
+</tr>
+<tr>
+<td><code>burst</code></td>
+<td>2.36 ms</td>
+</tr>
+<tr>
+<td><strong><code>sustained_high_performance</code></strong></td>
+<td><strong>2.33 ms</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Sustained rather than burst, because burst profiles are time-limited by design and would decay under
+a continuous frame loop.</p>
+<p><strong>Layout was worth 2.6x on its own.</strong> The HTP is NHWC-native, and an NCHW interface made QNN convert
+layout around every operator: <strong>19.8 ms → 7.5 ms with the graph itself unchanged</strong> — the same lesson
+that deleted Q2RTX&rsquo;s pack and unpack compute shaders.</p>
+    </div>
+  </div>
+</section>
+<section class="slide slide--appendix"
+         id="s29" data-slide="29" data-num="A23" data-section="appendix-snapdragon" data-appendix
+         role="group" aria-roledescription="slide" aria-label="Slide 29 of 31">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      <p class="slide__eyebrow">Snapdragon in full</p>
+      <h2 class="slide__title">Why this generalises</h2>
+      
+    </header>
+    <div class="slide__body">
+<ul>
+<li><strong>Every title shipping XeSS, FSR or DLSS exposes the same surface</strong> — an industry API, not a per-title mod. The work carries to the next game for free.</li>
+<li>Adreno for the shaders, Hexagon for the network: <strong>silicon in every flagship, idle while you play.</strong></li>
+<li><strong>Where this goes:</strong> a Linux distribution for Snapdragon running the Windows game library natively-fast, with NPU reconstruction in the compositor rather than bolted onto each title.</li>
+</ul>
+    </div>
+  </div>
+</section>
+<section class="slide slide--appendix"
+         id="s30" data-slide="30" data-num="A24" data-section="appendix-snapdragon" data-appendix
+         role="group" aria-roledescription="slide" aria-label="Slide 30 of 31">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      <p class="slide__eyebrow">Snapdragon in full</p>
+      <h2 class="slide__title">Still on the table</h2>
+      
+    </header>
+    <div class="slide__body">
+<ul>
+<li><strong>Pipeline the NPU one frame behind the GPU.</strong> They are separate units, so the 2.3 ms leaves the critical path entirely — which is what Q2RTX already does.</li>
+<li><strong>Zero-copy dmabuf tensors</strong> remove the ~2.7 ms round trip.</li>
+<li><strong>A cached context binary</strong> kills the ~1 s first-run compile.</li>
+</ul>
+    </div>
+  </div>
+</section>
+<section class="slide slide--appendix"
+         id="s31" data-slide="31" data-num="A25" data-section="appendix-limits" data-appendix
+         role="group" aria-roledescription="slide" aria-label="Slide 31 of 31">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      
+      <h2 class="slide__title">Limits</h2>
+      <p class="lead">What is still wrong with it, in rough order of how much it would be worth fixing.</p>
+    </header>
+    <div class="slide__body">
+<ul>
+<li><strong>The model is spatial only.</strong> No history, no motion vectors. Everything temporal was put there by the TAA pass in front of it. A recurrent variant is the obvious next step — and a much harder quantization problem, because the state feeds back into itself.</li>
+<li><strong>A session is welded to one resolution.</strong> Rebuilding the HTP graph takes seconds, so DRS isn&rsquo;t slow here, it&rsquo;s refused.</li>
+<li><strong>The input transpose still runs on the CPU.</strong> ORT folds the output-side one away; the channel <code>Slice</code> blocks the input side. The fix belongs in the export pipeline.</li>
+<li><strong>There are no in-game numbers.</strong> The PSNR table measures quantization loss on DIV2K, not Quake II quality. The renderer prints inference and stall times every 100 frames — the measurement exists, it just hasn&rsquo;t been written down.</li>
+</ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div class="chrome" role="toolbar" aria-label="Slide controls" data-chrome>
+  <div class="progress" aria-hidden="true"><span class="progress__bar" data-progress></span></div>
+  <button class="chrome__btn" type="button" data-nav="prev" aria-label="Previous slide">&#8592;</button>
+  <button class="chrome__btn" type="button" data-nav="next" aria-label="Next slide">&#8594;</button>
+  <p class="chrome__count"><span data-current>1</span><span class="chrome__sep">/</span><span class="chrome__total">6</span></p>
+  <button class="chrome__btn chrome__btn--wide" type="button" data-outline-open aria-expanded="false">Outline</button>
+  <button class="chrome__btn chrome__btn--wide" type="button" data-theme-toggle aria-label="Switch colour theme">
+    <span class="theme__dot" aria-hidden="true"></span><span data-theme-label>Auto</span>
+  </button>
+</div>
+
+<div class="outline" data-outline hidden>
+  <div class="outline__panel" role="dialog" aria-modal="true" aria-label="Jump to a slide">
+    <div class="outline__head">
+      <p class="outline__eyebrow">NPU upscaling</p>
+      <button class="outline__close" type="button" data-outline-close aria-label="Close outline">&times;</button>
+    </div>
+    <div class="outline__grid">
+      
+      <section class="outline__group">
+        <h2 class="outline__title">Title</h2>
+        <ol class="outline__list">
+          <li><button type="button" data-goto="1"><span class="outline__n">1</span>Title</button></li>
+        </ol>
+      </section>
+      
+      <section class="outline__group">
+        <h2 class="outline__title">Overview</h2>
+        <ol class="outline__list">
+          <li><button type="button" data-goto="2"><span class="outline__n">2</span>Overview</button></li>
+        </ol>
+      </section>
+      
+      <section class="outline__group">
+        <h2 class="outline__title">Quake 2 RTX</h2>
+        <ol class="outline__list">
+          <li><button type="button" data-goto="3"><span class="outline__n">3</span>Quake 2 RTX</button></li>
+        </ol>
+      </section>
+      
+      <section class="outline__group">
+        <h2 class="outline__title">OptiScaler</h2>
+        <ol class="outline__list">
+          <li><button type="button" data-goto="4"><span class="outline__n">4</span>OptiScaler</button></li>
+        </ol>
+      </section>
+      
+      <section class="outline__group">
+        <h2 class="outline__title">GameNative</h2>
+        <ol class="outline__list">
+          <li><button type="button" data-goto="5"><span class="outline__n">5</span>GameNative</button></li>
+        </ol>
+      </section>
+      
+      <section class="outline__group">
+        <h2 class="outline__title">Colophon</h2>
+        <ol class="outline__list">
+          <li><button type="button" data-goto="6"><span class="outline__n">6</span>Colophon</button></li>
+        </ol>
+      </section>
+      <p class="outline__rule">Appendix &mdash; not part of the talk</p>
+      <section class="outline__group outline__group--appendix">
+        <h2 class="outline__title">The premise</h2>
+        <ol class="outline__list">
+          <li><button type="button" data-goto="7"><span class="outline__n">A1</span>The premise</button></li>
+        </ol>
+      </section>
+      
+      <section class="outline__group outline__group--appendix">
+        <h2 class="outline__title">The model</h2>
+        <ol class="outline__list">
+          <li><button type="button" data-goto="8"><span class="outline__n">A2</span>The model</button></li>
+          <li><button type="button" data-goto="9"><span class="outline__n">A3</span>Two edits, neither of them training</button></li>
+        </ol>
+      </section>
+      
+      <section class="outline__group outline__group--appendix">
+        <h2 class="outline__title">Baselines in full</h2>
+        <ol class="outline__list">
+          <li><button type="button" data-goto="10"><span class="outline__n">A4</span>TAAU — temporal</button></li>
+          <li><button type="button" data-goto="11"><span class="outline__n">A5</span>FSR 1.0 — spatial</button></li>
+          <li><button type="button" data-goto="12"><span class="outline__n">A6</span>The two of them, 1:1</button></li>
+        </ol>
+      </section>
+      
+      <section class="outline__group outline__group--appendix">
+        <h2 class="outline__title">Training in full</h2>
+        <ol class="outline__list">
+          <li><button type="button" data-goto="13"><span class="outline__n">A7</span>The training recipe</button></li>
+          <li><button type="button" data-goto="14"><span class="outline__n">A8</span>The rig</button></li>
+          <li><button type="button" data-goto="15"><span class="outline__n">A9</span>Quantization, measured</button></li>
+        </ol>
+      </section>
+      
+      <section class="outline__group outline__group--appendix">
+        <h2 class="outline__title">Graph surgery in full</h2>
+        <ol class="outline__list">
+          <li><button type="button" data-goto="16"><span class="outline__n">A10</span>What the alpha branch did</button></li>
+          <li><button type="button" data-goto="17"><span class="outline__n">A11</span>What tiling cost</button></li>
+          <li><button type="button" data-goto="18"><span class="outline__n">A12</span>Getting to NHWC</button></li>
+          <li><button type="button" data-goto="19"><span class="outline__n">A13</span>Working in sRGB</button></li>
+        </ol>
+      </section>
+      
+      <section class="outline__group outline__group--appendix">
+        <h2 class="outline__title">Integration in full</h2>
+        <ol class="outline__list">
+          <li><button type="button" data-goto="20"><span class="outline__n">A14</span>The integration in full</button></li>
+          <li><button type="button" data-goto="21"><span class="outline__n">A15</span>Pinning the shape</button></li>
+          <li><button type="button" data-goto="22"><span class="outline__n">A16</span>Who picks the resolution</button></li>
+          <li><button type="button" data-goto="23"><span class="outline__n">A17</span>Not waiting for it</button></li>
+          <li><button type="button" data-goto="24"><span class="outline__n">A18</span>Confirming it&rsquo;s real</button></li>
+        </ol>
+      </section>
+      
+      <section class="outline__group outline__group--appendix">
+        <h2 class="outline__title">More comparisons</h2>
+        <ol class="outline__list">
+          <li><button type="button" data-goto="25"><span class="outline__n">A19</span>How the frames were captured</button></li>
+          <li><button type="button" data-goto="26"><span class="outline__n">A20</span>What TAA is doing for it</button></li>
+        </ol>
+      </section>
+      
+      <section class="outline__group outline__group--appendix">
+        <h2 class="outline__title">Snapdragon in full</h2>
+        <ol class="outline__list">
+          <li><button type="button" data-goto="27"><span class="outline__n">A21</span>Four walls, getting NSS onto the NPU</button></li>
+          <li><button type="button" data-goto="28"><span class="outline__n">A22</span>Where the milliseconds went</button></li>
+          <li><button type="button" data-goto="29"><span class="outline__n">A23</span>Why this generalises</button></li>
+          <li><button type="button" data-goto="30"><span class="outline__n">A24</span>Still on the table</button></li>
+        </ol>
+      </section>
+      
+      <section class="outline__group outline__group--appendix">
+        <h2 class="outline__title">Limits</h2>
+        <ol class="outline__list">
+          <li><button type="button" data-goto="31"><span class="outline__n">A25</span>Limits</button></li>
+        </ol>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+/* A slide deck and two figure widgets, no dependencies.
+ *
+ * compare  a draggable split between two frames of the same shot
+ * loupe    a magnifier that samples the largest source available, and that
+ *          carries the split with it so you magnify the comparison rather
+ *          than one side of it
+ * deck     one slide at a time, keyboard first, with an outline overlay
+ *
+ * Everything the comparison does keys off `--split` on the .compare element,
+ * in percent of the stage width, so the clip, the handle and the lens can
+ * never disagree.
+ */
+(function () {
+  "use strict";
+
+  var root = document.documentElement;
+  root.classList.add("js-ready");
+
+  var LENS = 190;                 // px, matches --lens in the stylesheet
+  var fine = window.matchMedia("(hover: hover) and (pointer: fine)");
+
+  function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+  /* The magnifier is a reading mode, not a per-figure setting: flipping it on
+   * one shot flips it everywhere, and the choice survives a reload. */
+  var LENS_KEY = "loupe";
+  var lensOn = true;
+  try { lensOn = localStorage.getItem(LENS_KEY) !== "off"; } catch (e) { /* private mode */ }
+  var lensSubs = [];
+
+  function setLensOn(v) {
+    lensOn = !!v;
+    try { localStorage.setItem(LENS_KEY, lensOn ? "on" : "off"); } catch (e) { /* private mode */ }
+    lensSubs.forEach(function (fn) { fn(lensOn); });
+  }
+
+  /* ------------------------------------------------------------- compare */
+
+  function initCompare(box) {
+    var stage = box.querySelector(".compare__stage");
+    var handle = box.querySelector(".compare__handle");
+    var split = parseFloat(box.dataset.split || "50");
+    var lens = null;
+
+    function apply(v) {
+      split = clamp(v, 0, 100);
+      box.style.setProperty("--split", split + "%");
+      if (handle) handle.setAttribute("aria-valuenow", Math.round(split));
+      if (lens && lens.on) lens.draw();
+    }
+
+    function fromPointer(e) {
+      var r = stage.getBoundingClientRect();
+      apply(((e.clientX - r.left) / r.width) * 100);
+    }
+
+    apply(split);
+
+    var dragging = false;
+
+    stage.addEventListener("pointerdown", function (e) {
+      // The overlay controls act on click; they must not start a drag.
+      if (e.target.closest(".tag, .loupe-toggle")) return;
+      dragging = true;
+      stage.setPointerCapture(e.pointerId);
+      fromPointer(e);
+      e.preventDefault();
+    });
+
+    stage.addEventListener("pointermove", function (e) {
+      if (dragging) fromPointer(e);
+    });
+
+    function release(e) {
+      if (!dragging) return;
+      dragging = false;
+      if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
+    }
+    stage.addEventListener("pointerup", release);
+    stage.addEventListener("pointercancel", release);
+
+    // Snap buttons: the fastest way to A/B a detail is to flip the split all
+    // the way over and back, rather than hunt for it with the handle.
+    Array.prototype.forEach.call(box.querySelectorAll("[data-snap]"), function (btn) {
+      btn.addEventListener("click", function () { apply(parseFloat(btn.dataset.snap)); });
+    });
+
+    if (handle) {
+      handle.addEventListener("keydown", function (e) {
+        var step = e.shiftKey ? 10 : 2;
+        var next = null;
+        if (e.key === "ArrowLeft" || e.key === "ArrowDown") next = split - step;
+        else if (e.key === "ArrowRight" || e.key === "ArrowUp") next = split + step;
+        else if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = 100;
+        else if (e.key === "1") next = 0;
+        else if (e.key === "2") next = 100;
+        if (next === null) return;
+        e.preventDefault();
+        apply(next);
+      });
+    }
+
+    return {
+      stage: stage,
+      getSplit: function () { return split; },
+      attachLens: function (l) { lens = l; }
+    };
+  }
+
+  /* --------------------------------------------------------------- loupe */
+
+  function initLoupe(box, compare) {
+    var stage = box.querySelector(".compare__stage");
+    var imgs = box.querySelectorAll(".compare__img");
+    var under = box.querySelector(".compare__img--b");
+    var over = box.querySelector(".compare__img--a");
+    var zoom = parseFloat(box.dataset.zoom || "1") || 1;
+
+    var lens = document.createElement("div");
+    lens.className = "loupe";
+    var layerB = document.createElement("div");
+    layerB.className = "loupe__layer";
+    var layerA = document.createElement("div");
+    layerA.className = "loupe__layer";
+    var rule = document.createElement("div");
+    rule.className = "loupe__rule";
+    lens.appendChild(layerB);
+    lens.appendChild(layerA);
+    lens.appendChild(rule);
+    stage.appendChild(lens);
+
+    // The magnifier samples data-loupe-src, which for a full-frame figure is a
+    // much larger encode than the one on screen -- that is where the extra
+    // detail comes from. Sizes are read from a detached Image so lazy-loading
+    // the visible <img> cannot leave us with naturalWidth 0.
+    var srcW = 0;
+    var probes = [];
+    Array.prototype.forEach.call(imgs, function (img, i) {
+      var url = img.dataset.loupeSrc || img.currentSrc || img.src;
+      var probe = new Image();
+      probe.decoding = "async";
+      probe.onload = function () { if (!srcW) srcW = probe.naturalWidth; };
+      probe.src = url;
+      probes[i] = url;
+      (i === 0 ? layerB : layerA).style.backgroundImage = 'url("' + url + '")';
+    });
+    if (!over) layerA.style.display = "none";
+
+    var state = { on: false, x: 0, y: 0 };
+
+    // The explorer swaps both frames underneath the lens; the source width it
+    // samples changes with them, so it is re-probed rather than remembered.
+    state.setSources = function (bUrl, aUrl, newZoom) {
+      if (newZoom) zoom = parseFloat(newZoom) || zoom;
+      layerB.style.backgroundImage = 'url("' + bUrl + '")';
+      layerA.style.backgroundImage = 'url("' + aUrl + '")';
+      srcW = 0;
+      var probe = new Image();
+      probe.decoding = "async";
+      probe.onload = function () {
+        srcW = probe.naturalWidth;
+        if (state.on) draw();
+      };
+      probe.src = bUrl;
+    };
+
+    var toggle = box.querySelector("[data-loupe-toggle]");
+    var last = null;                // last pointer position, so the lens can
+                                    // reappear under a stationary cursor
+
+    function draw() {
+      var r = stage.getBoundingClientRect();
+      if (!r.width || !srcW) return;
+
+      var m = (srcW / r.width) * zoom;          // source px per CSS px in the lens
+      var bg = srcW * zoom;
+      var px = -(state.x * m - LENS / 2);
+      var py = -(state.y * m - LENS / 2);
+
+      layerB.style.backgroundSize = bg + "px auto";
+      layerB.style.backgroundPosition = px + "px " + py + "px";
+      layerA.style.backgroundSize = bg + "px auto";
+      layerA.style.backgroundPosition = px + "px " + py + "px";
+
+      lens.style.left = state.x + "px";
+      lens.style.top = state.y + "px";
+
+      if (over && compare) {
+        // Where the page's split line lands inside the lens, in lens pixels.
+        var xs = (compare.getSplit() / 100 * r.width - state.x) * m + LENS / 2;
+        layerA.style.clipPath = "inset(0 " + clamp(LENS - xs, 0, LENS) + "px 0 0)";
+        if (xs >= 0 && xs <= LENS) {
+          rule.style.display = "block";
+          rule.style.left = xs + "px";
+        } else {
+          rule.style.display = "none";
+        }
+      }
+    }
+    state.draw = draw;
+
+    function hide() {
+      state.on = false;
+      lens.classList.remove("is-on");
+    }
+
+    function show(e) {
+      if (!lensOn || !fine.matches) return;
+      last = { clientX: e.clientX, clientY: e.clientY };
+      var r = stage.getBoundingClientRect();
+      state.x = clamp(e.clientX - r.left, 0, r.width);
+      state.y = clamp(e.clientY - r.top, 0, r.height);
+      if (!state.on) { state.on = true; lens.classList.add("is-on"); }
+      draw();
+    }
+
+    stage.addEventListener("pointerenter", show);
+    stage.addEventListener("pointermove", show);
+    stage.addEventListener("pointerleave", function () {
+      last = null;
+      hide();
+    });
+
+    function sync(on) {
+      box.classList.toggle("is-lens", on);
+      if (toggle) toggle.setAttribute("aria-pressed", on ? "true" : "false");
+      if (!on) hide();
+      else if (last) show(last);
+    }
+    lensSubs.push(sync);
+    sync(lensOn);
+
+    if (toggle) {
+      toggle.addEventListener("click", function () { setLensOn(!lensOn); });
+    }
+
+    if (compare) compare.attachLens(state);
+    return state;
+  }
+
+  // Assigned by the deck below; the explorer needs to re-measure the figure
+  // after a swap changes the image's shape.
+  var relayout = function () {};
+
+  Array.prototype.forEach.call(document.querySelectorAll(".compare"), function (box) {
+    var compare = box.hasAttribute("data-compare") ? initCompare(box) : null;
+    var lens = box.hasAttribute("data-loupe") ? initLoupe(box, compare) : null;
+    var fig = box.closest("[data-explorer]");
+    if (fig) initExplorer(fig, box, compare, lens);
+  });
+
+  /* ------------------------------------------------------------ explorer */
+
+  /* One widget standing in for every comparison: pick a viewpoint, pick a
+   * pairing, and the two frames underneath are swapped for that combination.
+   * Only the pairing on screen is ever fetched. */
+  function initExplorer(fig, box, compare, lens) {
+    var payload = fig.querySelector("[data-explorer-data]");
+    if (!payload) return;
+    var data;
+    try { data = JSON.parse(payload.textContent); } catch (e) { return; }
+
+    var viewSel = fig.querySelector("[data-explorer-view]");
+    var pairSel = fig.querySelector("[data-explorer-pair]");
+    var imgB = box.querySelector(".compare__img--b");   // right, in flow
+    var imgA = box.querySelector(".compare__img--a");   // left, clipped over it
+    var tagA = box.querySelector(".tag--a");
+    var tagB = box.querySelector(".tag--b");
+    var handle = box.querySelector(".compare__handle");
+
+    function apply() {
+      var view = data.views[viewSel.selectedIndex];
+      var pair = data.pairs[pairSel.selectedIndex];
+      if (!view || !pair) return;
+      var left = data.urls[view.id][pair.left];
+      var right = data.urls[view.id][pair.right];
+
+      // Dimensions first: a crop and a whole frame are different shapes, and
+      // the layout has to be right before the bytes land, not after.
+      [imgA, imgB].forEach(function (img) {
+        img.width = view.w;
+        img.height = view.h;
+      });
+      imgB.src = right[0];
+      imgB.dataset.loupeSrc = right[1];
+      imgB.alt = pair.right_label + " — " + view.label;
+      imgA.src = left[0];
+      imgA.dataset.loupeSrc = left[1];
+      imgA.alt = pair.left_label + " — " + view.label;
+
+      if (tagA) tagA.textContent = pair.left_short;
+      if (tagB) tagB.textContent = pair.right_short;
+      if (handle) {
+        handle.setAttribute("aria-label", "Reveal " + pair.left_label + " against " + pair.right_label);
+      }
+      fig.classList.toggle("fig--pixelated", !!view.crop);
+      box.dataset.zoom = view.zoom;
+      if (lens) lens.setSources(right[1], left[1], view.zoom);
+      relayout();
+    }
+
+    if (viewSel) viewSel.addEventListener("change", apply);
+    if (pairSel) pairSel.addEventListener("change", apply);
+  }
+
+  // M flips the magnifier without having to find a button first.
+  if (lensSubs.length) {
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "m" && e.key !== "M") return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      var t = e.target;
+      if (t && (t.isContentEditable || /^(input|textarea|select)$/i.test(t.tagName))) return;
+      e.preventDefault();
+      setLensOn(!lensOn);
+    });
+  }
+
+  /* ---------------------------------------------------------------- deck */
+
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var current = 1;
+
+  if (slides.length) {
+    var deck = document.getElementById("deck");
+    var chrome = document.querySelector("[data-chrome]");
+    // The talk ends at the colophon; the appendix past it is reference material,
+    // so the counter and the bar measure the talk and stop there.
+    var talkCount = parseInt((deck && deck.dataset.talkCount) || "", 10) || slides.length;
+    var progress = document.querySelector("[data-progress]");
+    var counter = document.querySelector("[data-current]");
+    var prevBtn = document.querySelector('[data-nav="prev"]');
+    var nextBtn = document.querySelector('[data-nav="next"]');
+    var jumps = Array.prototype.slice.call(document.querySelectorAll("[data-goto]"));
+
+    /* -- fitting ------------------------------------------------------- */
+
+    /* A slide that overflows is a worse failure than a slide set slightly
+     * small, so dense ones are scaled down until they fit rather than being
+     * left to scroll or clip. Figure slides are excluded: the lens does its
+     * own arithmetic on getBoundingClientRect and a zoomed ancestor is one
+     * more coordinate space than it needs. */
+    function fitText(slide) {
+      var inner = slide.querySelector(".slide__inner");
+      if (!inner) return;
+      inner.style.zoom = "";
+      var scale = 1;
+      for (var i = 0; i < 10 && scale > 0.62; i++) {
+        if (inner.scrollHeight <= inner.clientHeight + 1) break;
+        scale -= 0.04;
+        inner.style.zoom = scale;
+      }
+    }
+
+    /* The image gets whatever height the heading and caption did not take. */
+    function fitFigure(slide) {
+      var fig = slide.querySelector(".fig");
+      var body = slide.querySelector(".slide__body");
+      if (!fig || !body) return;
+      // Collapsed first so the measurement can never be contaminated by the
+      // size the previous pass chose.
+      fig.style.setProperty("--fig-max", "0px");
+      // Everything in the figure that is not the image itself -- the caption,
+      // and the explorer's two pickers -- is space the image cannot have.
+      var taken = 0;
+      Array.prototype.forEach.call(fig.children, function (el) {
+        if (el.classList.contains("compare") || el.tagName === "SCRIPT") return;
+        var cs = window.getComputedStyle(el);
+        taken += el.getBoundingClientRect().height +
+                 (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+      });
+      fig.style.setProperty("--fig-max", Math.max(140, body.clientHeight - taken - 4) + "px");
+    }
+
+    function layout() {
+      slides.forEach(function (slide) {
+        if (slide.classList.contains("slide--figure")) fitFigure(slide);
+        else fitText(slide);
+      });
+    }
+    relayout = layout;
+
+    /* -- navigation ---------------------------------------------------- */
+
+    function preload(n) {
+      [n - 1, n, n + 1].forEach(function (i) {
+        var slide = slides[i - 1];
+        if (!slide) return;
+        Array.prototype.forEach.call(slide.querySelectorAll("img[loading]"), function (img) {
+          img.loading = "eager";
+        });
+      });
+    }
+
+    function goTo(n, push) {
+      n = clamp(Math.round(n), 1, slides.length);
+      current = n;
+      slides.forEach(function (slide, i) {
+        slide.classList.toggle("is-current", i === n - 1);
+        slide.setAttribute("aria-hidden", i === n - 1 ? "false" : "true");
+      });
+      var inAppendix = slides[n - 1].hasAttribute("data-appendix");
+      if (counter) counter.textContent = slides[n - 1].dataset.num || n;
+      if (chrome) chrome.classList.toggle("is-appendix", inAppendix);
+      if (progress) progress.style.width = (Math.min(n, talkCount) / talkCount) * 100 + "%";
+      if (prevBtn) prevBtn.disabled = n === 1;
+      if (nextBtn) nextBtn.disabled = n === slides.length;
+      jumps.forEach(function (btn) {
+        if (parseInt(btn.dataset.goto, 10) === n) btn.setAttribute("aria-current", "true");
+        else btn.removeAttribute("aria-current");
+      });
+      preload(n);
+      var id = slides[n - 1].id;
+      if (push !== false && window.location.hash.slice(1) !== id) {
+        history.replaceState(null, "", "#" + id);
+      }
+    }
+
+    function fromHash() {
+      var want = decodeURIComponent(window.location.hash.slice(1));
+      if (!want) return 1;
+      // Accept both a slide id and a section id, so links written against the
+      // earlier scrolling build still land somewhere sensible.
+      for (var i = 0; i < slides.length; i++) {
+        if (slides[i].id === want) return i + 1;
+      }
+      for (var j = 0; j < slides.length; j++) {
+        if (slides[j].dataset.section === want) return j + 1;
+      }
+      return 1;
+    }
+
+    if (prevBtn) prevBtn.addEventListener("click", function () { goTo(current - 1); });
+    if (nextBtn) nextBtn.addEventListener("click", function () { goTo(current + 1); });
+    window.addEventListener("hashchange", function () { goTo(fromHash(), false); });
+
+    /* -- outline ------------------------------------------------------- */
+
+    var outline = document.querySelector("[data-outline]");
+    var outlineOpen = document.querySelector("[data-outline-open]");
+
+    function setOutline(on) {
+      if (!outline) return;
+      outline.hidden = !on;
+      if (outlineOpen) outlineOpen.setAttribute("aria-expanded", on ? "true" : "false");
+      if (on) {
+        var cur = outline.querySelector('[aria-current="true"]');
+        if (cur) cur.focus();
+      } else if (outlineOpen) {
+        outlineOpen.focus();
+      }
+    }
+
+    if (outlineOpen) {
+      outlineOpen.addEventListener("click", function () { setOutline(outline.hidden); });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("[data-outline-close]"), function (b) {
+      b.addEventListener("click", function () { setOutline(false); });
+    });
+    if (outline) {
+      outline.addEventListener("click", function (e) {
+        if (e.target === outline) setOutline(false);
+      });
+    }
+    jumps.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        goTo(parseInt(btn.dataset.goto, 10));
+        setOutline(false);
+      });
+    });
+
+    /* -- keys ---------------------------------------------------------- */
+
+    var NEXT = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, " ": 1, Enter: 1, n: 1, j: 1 };
+    var PREV = { ArrowLeft: 1, ArrowUp: 1, PageUp: 1, Backspace: 1, p: 1, k: 1 };
+
+    document.addEventListener("keydown", function (e) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      var t = e.target;
+      if (t && (t.isContentEditable || /^(input|textarea|select)$/i.test(t.tagName))) return;
+
+      if (e.key === "Escape") {
+        if (outline && !outline.hidden) { e.preventDefault(); setOutline(false); }
+        return;
+      }
+      if (outline && !outline.hidden) return;
+
+      // A focused split handle owns the arrow keys; it is the only control on
+      // a slide for which they mean something else.
+      if (t && t.closest && t.closest(".compare__handle") &&
+          (e.key === "ArrowLeft" || e.key === "ArrowRight" ||
+           e.key === "ArrowUp" || e.key === "ArrowDown" ||
+           e.key === "Home" || e.key === "End")) return;
+
+      if (e.key === "o" || e.key === "O") { e.preventDefault(); setOutline(true); return; }
+      if (e.key === "f" || e.key === "F") {
+        e.preventDefault();
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen();
+        }
+        return;
+      }
+      if (e.key === "Home") { e.preventDefault(); goTo(1); return; }
+      if (e.key === "End") { e.preventDefault(); goTo(slides.length); return; }
+      if (NEXT[e.key]) { e.preventDefault(); goTo(current + (e.shiftKey && e.key === " " ? -1 : 1)); return; }
+      if (PREV[e.key]) { e.preventDefault(); goTo(current - 1); }
+    });
+
+    /* -- swipe --------------------------------------------------------- */
+
+    /* A horizontal drag inside a comparison is the split, not a page turn. */
+    var touch = null;
+    document.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse") return;
+      if (e.target.closest && e.target.closest(".compare__stage, .outline")) return;
+      touch = { x: e.clientX, y: e.clientY };
+    }, { passive: true });
+
+    document.addEventListener("pointerup", function (e) {
+      if (!touch) return;
+      var dx = e.clientX - touch.x;
+      var dy = e.clientY - touch.y;
+      touch = null;
+      if (Math.abs(dx) > 60 && Math.abs(dy) < 60) goTo(current + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+
+    /* -- go ------------------------------------------------------------ */
+
+    var resizeTimer = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () { layout(); }, 120);
+    });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(layout);
+    }
+
+    layout();
+    goTo(fromHash(), false);
+  }
+
+  /* ---------------------------------------------------------------- theme */
+
+  var toggle = document.querySelector("[data-theme-toggle]");
+  if (toggle) {
+    var label = toggle.querySelector("[data-theme-label]");
+    var modes = ["auto", "light", "dark"];
+    var mode = localStorage.getItem("theme") || "auto";
+
+    function paint() {
+      if (mode === "auto") root.removeAttribute("data-theme");
+      else root.setAttribute("data-theme", mode);
+      if (label) label.textContent = mode.charAt(0).toUpperCase() + mode.slice(1);
+      try { localStorage.setItem("theme", mode); } catch (e) { /* private mode */ }
+    }
+    paint();
+
+    toggle.addEventListener("click", function () {
+      mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+      paint();
+    });
+  }
+})();
+
+</script>
+</body>
+</html>
