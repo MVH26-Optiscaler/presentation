@@ -13,7 +13,10 @@ that survives **ARM64EC** translation, where runtime code patching does not.
 |---|---|---|
 | **SGSR 1.0** | Half-Life 2, D3D9 → DXVK | 640x480 → 1280x720 |
 | **SGSR 2.0** | The Witcher 3, D3D12 → vkd3d | ~1 ms both passes |
-| **Arm NSS** | in the game's own process | **2.3 ms** on the Hexagon NPU |
+| **Arm NSS** | The Witcher 3, on the frame path | **2.33 ms** on the Hexagon NPU |
 
-**The Witcher 3: 14–25 fps, zero changes to the game** — and GPU-bound at 72–75% utilisation, which
-is exactly why reconstruction belongs on the NPU.
+**Zero changes to the game**, and the NPU work is nearly free: 2.33 ms of inference on an engine
+that is otherwise idle, and **0.78 ms** on the render thread for the whole round trip. What it does
+not yet buy is frame rate — at 1260x720 this title is GPU-bound at 93–96% and *not pixel-bound*:
+native FSR 2 renders a quarter of the pixels and gains nothing. The reconstruction is cheap; the
+frame it was meant to cheapen had nothing to give.

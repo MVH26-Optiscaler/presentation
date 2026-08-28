@@ -748,10 +748,10 @@ catch (e) {}
 <body>
 <a class="skip" href="#deck">Skip to content</a>
 
-<main class="deck" id="deck" data-count="31" data-talk-count="6">
+<main class="deck" id="deck" data-count="32" data-talk-count="6">
 <section class="slide slide--title"
          id="s1" data-slide="1" data-num="1" data-section="title"
-         role="group" aria-roledescription="slide" aria-label="Slide 1 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 1 of 32">
   <div class="slide__inner prose">
     <p class="slide__eyebrow">NPU upscaling</p>
     <h1 class="slide__h1">Neural upscaling on the NPU</h1>
@@ -762,7 +762,7 @@ catch (e) {}
 </section>
 <section class="slide"
          id="s2" data-slide="2" data-num="2" data-section="overview"
-         role="group" aria-roledescription="slide" aria-label="Slide 2 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 2 of 32">
   <div class="slide__inner prose">
     <header class="slide__head">
       
@@ -806,7 +806,7 @@ catch (e) {}
 </section>
 <section class="slide slide--figure"
          id="s3" data-slide="3" data-num="3" data-section="results"
-         role="group" aria-roledescription="slide" aria-label="Slide 3 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 3 of 32">
   <div class="slide__inner prose">
     <header class="slide__head">
       
@@ -866,7 +866,7 @@ all — and none of that one is the model changing.</p></figcaption>
 </section>
 <section class="slide slide--figure"
          id="s4" data-slide="4" data-num="4" data-section="optiscaler"
-         role="group" aria-roledescription="slide" aria-label="Slide 4 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 4 of 32">
   <div class="slide__inner prose">
     <header class="slide__head">
       
@@ -902,7 +902,7 @@ swaps the upscaler the game already exposes.</p>
 </section>
 <section class="slide"
          id="s5" data-slide="5" data-num="5" data-section="snapdragon"
-         role="group" aria-roledescription="slide" aria-label="Slide 5 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 5 of 32">
   <div class="slide__inner prose">
     <header class="slide__head">
       
@@ -934,19 +934,22 @@ that survives <strong>ARM64EC</strong> translation, where runtime code patching 
 </tr>
 <tr>
 <td><strong>Arm NSS</strong></td>
-<td>in the game&rsquo;s own process</td>
-<td><strong>2.3 ms</strong> on the Hexagon NPU</td>
+<td>The Witcher 3, on the frame path</td>
+<td><strong>2.33 ms</strong> on the Hexagon NPU</td>
 </tr>
 </tbody>
 </table>
-<p><strong>The Witcher 3: 14–25 fps, zero changes to the game</strong> — and GPU-bound at 72–75% utilisation, which
-is exactly why reconstruction belongs on the NPU.</p>
+<p><strong>Zero changes to the game</strong>, and the NPU work is nearly free: 2.33 ms of inference on an engine
+that is otherwise idle, and <strong>0.78 ms</strong> on the render thread for the whole round trip. What it does
+not yet buy is frame rate — at 1260x720 this title is GPU-bound at 93–96% and <em>not pixel-bound</em>:
+native FSR 2 renders a quarter of the pixels and gains nothing. The reconstruction is cheap; the
+frame it was meant to cheapen had nothing to give.</p>
     </div>
   </div>
 </section>
 <section class="slide slide--end"
          id="s6" data-slide="6" data-num="6" data-section="end"
-         role="group" aria-roledescription="slide" aria-label="Slide 6 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 6 of 32">
   <div class="slide__inner prose">
     <p class="slide__eyebrow">Colophon</p>
     <p class="slide__colophon">Q2RTX comparison frames captured with the upscaler_compare.cfg sweep, all at display resolution so they diff directly against each other.</p>
@@ -954,7 +957,7 @@ is exactly why reconstruction belongs on the NPU.</p>
 </section>
 <section class="slide slide--appendix"
          id="s7" data-slide="7" data-num="A1" data-section="premise" data-appendix
-         role="group" aria-roledescription="slide" aria-label="Slide 7 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 7 of 32">
   <div class="slide__inner prose">
     <header class="slide__head">
       
@@ -979,7 +982,7 @@ budget. <strong>Getting there took more graph surgery than training</strong> —
 </section>
 <section class="slide slide--appendix"
          id="s8" data-slide="8" data-num="A2" data-section="model" data-appendix
-         role="group" aria-roledescription="slide" aria-label="Slide 8 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 8 of 32">
   <div class="slide__inner prose">
     <header class="slide__head">
       
@@ -1002,7 +1005,7 @@ read 0.996 — <strong>one healthy metric proves nothing.</strong></p>
 </section>
 <section class="slide slide--appendix"
          id="s9" data-slide="9" data-num="A3" data-section="model" data-appendix
-         role="group" aria-roledescription="slide" aria-label="Slide 9 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 9 of 32">
   <div class="slide__inner prose">
     <header class="slide__head">
       <p class="slide__eyebrow">The model</p>
@@ -1024,7 +1027,7 @@ shaders were deleted.</p>
 </section>
 <section class="slide slide--appendix"
          id="s10" data-slide="10" data-num="A4" data-section="appendix-baselines" data-appendix
-         role="group" aria-roledescription="slide" aria-label="Slide 10 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 10 of 32">
   <div class="slide__inner prose">
     <header class="slide__head">
       <p class="slide__eyebrow">Baselines in full</p>
@@ -1044,7 +1047,7 @@ shaders were deleted.</p>
 </section>
 <section class="slide slide--appendix"
          id="s11" data-slide="11" data-num="A5" data-section="appendix-baselines" data-appendix
-         role="group" aria-roledescription="slide" aria-label="Slide 11 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 11 of 32">
   <div class="slide__inner prose">
     <header class="slide__head">
       <p class="slide__eyebrow">Baselines in full</p>
@@ -1068,7 +1071,7 @@ shaders were deleted.</p>
 </section>
 <section class="slide slide--figure slide--appendix"
          id="s12" data-slide="12" data-num="A6" data-section="appendix-baselines" data-appendix
-         role="group" aria-roledescription="slide" aria-label="Slide 12 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 12 of 32">
   <div class="slide__inner prose">
     <header class="slide__head">
       <p class="slide__eyebrow">Baselines in full</p>
@@ -1113,7 +1116,7 @@ TAAU is cleaner and flatter. Neither is strictly better.</p></figcaption>
 </section>
 <section class="slide slide--appendix"
          id="s13" data-slide="13" data-num="A7" data-section="appendix-training" data-appendix
-         role="group" aria-roledescription="slide" aria-label="Slide 13 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 13 of 32">
   <div class="slide__inner prose">
     <header class="slide__head">
       <p class="slide__eyebrow">Training in full</p>
@@ -1169,7 +1172,7 @@ with published results.</p>
 </section>
 <section class="slide slide--appendix"
          id="s14" data-slide="14" data-num="A8" data-section="appendix-training" data-appendix
-         role="group" aria-roledescription="slide" aria-label="Slide 14 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 14 of 32">
   <div class="slide__inner prose">
     <header class="slide__head">
       <p class="slide__eyebrow">Training in full</p>
@@ -1190,7 +1193,7 @@ None of the three vendors&rsquo; proprietary stacks are in the inference path.</
 </section>
 <section class="slide slide--appendix"
          id="s15" data-slide="15" data-num="A9" data-section="appendix-training" data-appendix
-         role="group" aria-roledescription="slide" aria-label="Slide 15 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 15 of 32">
   <div class="slide__inner prose">
     <header class="slide__head">
       <p class="slide__eyebrow">Training in full</p>
@@ -1245,7 +1248,7 @@ not a claim about in-game quality.</em></p>
 </section>
 <section class="slide slide--appendix"
          id="s16" data-slide="16" data-num="A10" data-section="appendix-surgery" data-appendix
-         role="group" aria-roledescription="slide" aria-label="Slide 16 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 16 of 32">
   <div class="slide__inner prose">
     <header class="slide__head">
       <p class="slide__eyebrow">Graph surgery in full</p>
@@ -1271,7 +1274,7 @@ QNNExecutionProvider, but was not selected by that EP.
 </section>
 <section class="slide slide--appendix"
          id="s17" data-slide="17" data-num="A11" data-section="appendix-surgery" data-appendix
-         role="group" aria-roledescription="slide" aria-label="Slide 17 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 17 of 32">
   <div class="slide__inner prose">
     <header class="slide__head">
       <p class="slide__eyebrow">Graph surgery in full</p>
@@ -1310,7 +1313,7 @@ so the frame budget becomes a function of a setting rather than a constant.</p>
 </section>
 <section class="slide slide--appendix"
          id="s18" data-slide="18" data-num="A12" data-section="appendix-surgery" data-appendix
-         role="group" aria-roledescription="slide" aria-label="Slide 18 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 18 of 32">
   <div class="slide__inner prose">
     <header class="slide__head">
       <p class="slide__eyebrow">Graph surgery in full</p>
@@ -1328,7 +1331,7 @@ run, and render colour bands.</p>
 </section>
 <section class="slide slide--appendix"
          id="s19" data-slide="19" data-num="A13" data-section="appendix-surgery" data-appendix
-         role="group" aria-roledescription="slide" aria-label="Slide 19 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 19 of 32">
   <div class="slide__inner prose">
     <header class="slide__head">
       <p class="slide__eyebrow">Graph surgery in full</p>
@@ -1347,7 +1350,7 @@ run, and render colour bands.</p>
 </section>
 <section class="slide slide--appendix"
          id="s20" data-slide="20" data-num="A14" data-section="appendix-integration" data-appendix
-         role="group" aria-roledescription="slide" aria-label="Slide 20 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 20 of 32">
   <div class="slide__inner prose">
     <header class="slide__head">
       <p class="slide__eyebrow">Integration in full</p>
@@ -1368,7 +1371,7 @@ api-&gt;SessionOptionsAppendExecutionProvider(session_options, &quot;QNN&quot;, 
 </section>
 <section class="slide slide--appendix"
          id="s21" data-slide="21" data-num="A15" data-section="appendix-integration" data-appendix
-         role="group" aria-roledescription="slide" aria-label="Slide 21 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 21 of 32">
   <div class="slide__inner prose">
     <header class="slide__head">
       <p class="slide__eyebrow">Integration in full</p>
@@ -1391,7 +1394,7 @@ api-&gt;AddFreeDimensionOverrideByName(session_options, &quot;width&quot;,  exte
 </section>
 <section class="slide slide--appendix"
          id="s22" data-slide="22" data-num="A16" data-section="appendix-integration" data-appendix
-         role="group" aria-roledescription="slide" aria-label="Slide 22 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 22 of 32">
   <div class="slide__inner prose">
     <header class="slide__head">
       <p class="slide__eyebrow">Integration in full</p>
@@ -1411,7 +1414,7 @@ api-&gt;AddFreeDimensionOverrideByName(session_options, &quot;width&quot;,  exte
 </section>
 <section class="slide slide--appendix"
          id="s23" data-slide="23" data-num="A17" data-section="appendix-integration" data-appendix
-         role="group" aria-roledescription="slide" aria-label="Slide 23 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 23 of 32">
   <div class="slide__inner prose">
     <header class="slide__head">
       <p class="slide__eyebrow">Integration in full</p>
@@ -1430,7 +1433,7 @@ api-&gt;AddFreeDimensionOverrideByName(session_options, &quot;width&quot;,  exte
 </section>
 <section class="slide slide--appendix"
          id="s24" data-slide="24" data-num="A18" data-section="appendix-integration" data-appendix
-         role="group" aria-roledescription="slide" aria-label="Slide 24 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 24 of 32">
   <div class="slide__inner prose">
     <header class="slide__head">
       <p class="slide__eyebrow">Integration in full</p>
@@ -1450,7 +1453,7 @@ because a graph that silently partitions back to the CPU still produces correct 
 </section>
 <section class="slide slide--appendix"
          id="s25" data-slide="25" data-num="A19" data-section="appendix-comparisons" data-appendix
-         role="group" aria-roledescription="slide" aria-label="Slide 25 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 25 of 32">
   <div class="slide__inner prose">
     <header class="slide__head">
       <p class="slide__eyebrow">More comparisons</p>
@@ -1503,7 +1506,7 @@ walk nine configurations.</p>
 </section>
 <section class="slide slide--appendix"
          id="s26" data-slide="26" data-num="A20" data-section="appendix-comparisons" data-appendix
-         role="group" aria-roledescription="slide" aria-label="Slide 26 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 26 of 32">
   <div class="slide__inner prose">
     <header class="slide__head">
       <p class="slide__eyebrow">More comparisons</p>
@@ -1522,7 +1525,7 @@ walk nine configurations.</p>
 </section>
 <section class="slide slide--appendix"
          id="s27" data-slide="27" data-num="A21" data-section="appendix-snapdragon" data-appendix
-         role="group" aria-roledescription="slide" aria-label="Slide 27 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 27 of 32">
   <div class="slide__inner prose">
     <header class="slide__head">
       <p class="slide__eyebrow">Snapdragon in full</p>
@@ -1535,87 +1538,168 @@ rebuilt from their model gym and the export validated against Arm&rsquo;s own re
 ever reached the device — <strong>0.9994 correlation</strong>.</p>
 <p><strong>Quantisation is not a checkbox.</strong> int8 per-channel is mandatory. Per-tensor quietly collapsed one
 output head to <strong>0.26</strong> correlation while the other still read 0.996 — <strong>a single healthy metric
-proves nothing.</strong> The same flag was worth 5.3 dB on QuickSRNet; it is the one setting that decides
-whether a small network survives 8 bits.</p>
+proves nothing.</strong> The same flag was worth 5.3 dB on QuickSRNet.</p>
 <p><strong>The NPU is not simply open.</strong> An app cannot open the DSP node directly, unsigned process domains
 must be enabled explicitly, and wine runs in a linker namespace where the vendor FastRPC libraries
 are unreachable until staged under <code>/data</code>.</p>
 <p><strong>Failure is silent.</strong> When QNN cannot reach the DSP, ONNX Runtime places every node on the CPU and
-reports success. <strong>Three measurements read as NPU results while running on the CPU.</strong> The bridge now
-refuses to start rather than fall back — the same reason Q2RTX exposes <code>flt_upscaler_verbose</code>.</p>
+reports success — <strong>52 ms a frame against 1.5, with no error anywhere.</strong> Three measurements read as
+NPU results while running on the CPU. The bridge now refuses to start rather than fall back — the
+same reason Q2RTX exposes <code>flt_upscaler_verbose</code>.</p>
     </div>
   </div>
 </section>
 <section class="slide slide--appendix"
          id="s28" data-slide="28" data-num="A22" data-section="appendix-snapdragon" data-appendix
-         role="group" aria-roledescription="slide" aria-label="Slide 28 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 28 of 32">
   <div class="slide__inner prose">
     <header class="slide__head">
       <p class="slide__eyebrow">Snapdragon in full</p>
-      <h2 class="slide__title">Where the milliseconds went</h2>
+      <h2 class="slide__title">61 ms to 2.33 ms</h2>
       
     </header>
     <div class="slide__body">
-<p>The DSP idles unless asked otherwise. One provider option is worth <strong>3.2x</strong>:</p>
+<p>Not one change to the network. Every row is a property of <em>this</em> silicon:</p>
 <table>
 <thead>
 <tr>
-<th><code>htp_performance_mode</code></th>
-<th>NSS inference</th>
+<th>Build</th>
+<th>Mean</th>
+<th>What changed</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>default — never set</td>
+<td>fp32 NCHW, <code>enable_htp_fp16_precision</code></td>
+<td>61.14 ms</td>
+<td>first working</td>
+</tr>
+<tr>
+<td>int8 QDQ, per-channel</td>
+<td>23.78 ms</td>
+<td>the HTP is an int8 engine</td>
+</tr>
+<tr>
+<td>int8 <strong>NHWC</strong> interface</td>
 <td>7.51 ms</td>
+<td>the HTP is NHWC-native</td>
 </tr>
 <tr>
-<td><code>balanced</code></td>
-<td>3.09 ms</td>
-</tr>
-<tr>
-<td><code>high_performance</code></td>
-<td>2.41 ms</td>
-</tr>
-<tr>
-<td><code>burst</code></td>
-<td>2.36 ms</td>
-</tr>
-<tr>
-<td><strong><code>sustained_high_performance</code></strong></td>
+<td>+ sustained DSP clock</td>
 <td><strong>2.33 ms</strong></td>
+<td>one provider option</td>
 </tr>
 </tbody>
 </table>
-<p>Sustained rather than burst, because burst profiles are time-limited by design and would decay under
-a continuous frame loop.</p>
-<p><strong>Layout was worth 2.6x on its own.</strong> The HTP is NHWC-native, and an NCHW interface made QNN convert
-layout around every operator: <strong>19.8 ms → 7.5 ms with the graph itself unchanged</strong> — the same lesson
-that deleted Q2RTX&rsquo;s pack and unpack compute shaders.</p>
+<p><strong>Layout was worth 2.6x</strong>: an NCHW interface made QNN convert layout around every operator — the same
+lesson that deleted Q2RTX&rsquo;s pack and unpack compute shaders. <strong>The clock was worth 3.2x</strong>: the DSP
+idles at a conservative profile unless asked (<code>balanced</code> 3.09 ms, <code>high_performance</code> 2.41, <code>burst</code>
+2.36, <code>sustained_high_performance</code> <strong>2.33</strong> — sustained, because burst profiles are time-limited by
+design). Accuracy <em>improved</em> with int8, to <strong>0.99997</strong>, because Arm&rsquo;s reference is itself int8.</p>
     </div>
   </div>
 </section>
 <section class="slide slide--appendix"
          id="s29" data-slide="29" data-num="A23" data-section="appendix-snapdragon" data-appendix
-         role="group" aria-roledescription="slide" aria-label="Slide 29 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 29 of 32">
   <div class="slide__inner prose">
     <header class="slide__head">
       <p class="slide__eyebrow">Snapdragon in full</p>
-      <h2 class="slide__title">Why this generalises</h2>
+      <h2 class="slide__title">The frame, against native</h2>
       
     </header>
     <div class="slide__body">
-<ul>
-<li><strong>Every title shipping XeSS, FSR or DLSS exposes the same surface</strong> — an industry API, not a per-title mod. The work carries to the next game for free.</li>
-<li>Adreno for the shaders, Hexagon for the network: <strong>silicon in every flagship, idle while you play.</strong></li>
-<li><strong>Where this goes:</strong> a Linux distribution for Snapdragon running the Windows game library natively-fast, with NPU reconstruction in the compositor rather than bolted onto each title.</li>
-</ul>
+<p>The Witcher 3 at 1260x720, same save, same spot:</p>
+<table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th>Render</th>
+<th>Mean FPS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>vanilla, no upscaler</td>
+<td>1260x720</td>
+<td>54.9</td>
+</tr>
+<tr>
+<td>native FSR 2, Performance</td>
+<td>630x360</td>
+<td>55.2</td>
+</tr>
+<tr>
+<td>NSS, images borrowed, no work submitted</td>
+<td>630x360</td>
+<td>50.3</td>
+</tr>
+<tr>
+<td>NSS, full path</td>
+<td>630x360</td>
+<td>~32</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The game is not pixel-bound here.</strong> FSR 2 renders a quarter of the pixels and gains nothing, so
+there was never 4x of GPU work to reclaim and no upscaler could have looked good on this test. <strong>Nor
+is the interception expensive</strong> — interop measures 0.01 ms, and borrowing the game&rsquo;s four images
+while submitting nothing costs ~5 FPS.</p>
+<p>What remains is our own Vulkan work, and that accounting does not close: per-pass timestamps total
+<strong>2.73 ms</strong> against a frame-time difference of <strong>8–16 ms</strong>, most likely <code>ALL_COMMANDS</code> barriers
+draining a tile-based GPU. <strong>Witcher 3 is a poor benchmark for this</strong> — our passes are a fixed cost in
+output resolution while the saving scales with how expensive the game is, and this one is already at
+the frame cap.</p>
     </div>
   </div>
 </section>
 <section class="slide slide--appendix"
          id="s30" data-slide="30" data-num="A24" data-section="appendix-snapdragon" data-appendix
-         role="group" aria-roledescription="slide" aria-label="Slide 30 of 31">
+         role="group" aria-roledescription="slide" aria-label="Slide 30 of 32">
+  <div class="slide__inner prose">
+    <header class="slide__head">
+      <p class="slide__eyebrow">Snapdragon in full</p>
+      <h2 class="slide__title">Out of process, because of one thread</h2>
+      
+    </header>
+    <div class="slide__body">
+<p><strong>Creating the QNN session inside the wine process kills the controller.</strong> It dies the moment NSS
+initialises — at the menu, before a single inference has run:</p>
+<table>
+<thead>
+<tr>
+<th>Stage reached in bridge init</th>
+<th>Pad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dlopen libonnxruntime.so</code></td>
+<td>works</td>
+</tr>
+<tr>
+<td>+ vendor libs, FastRPC, unsigned PD</td>
+<td>works</td>
+</tr>
+<tr>
+<td>+ ORT <code>CreateSession</code> with the QNN EP</td>
+<td><strong>dead</strong></td>
+</tr>
+</tbody>
+</table>
+<p>What it kills is <code>wine_xinput_hid</code>, the thread wine&rsquo;s XInput stack polls HID on. Deferring init does
+not rescue it: early the thread never starts, late it starts and is killed. <strong>Ordering is not the
+lever; the architecture is.</strong> So the session lives in its own process and wine never loads QNN.</p>
+<p>That cost a round trip, taken from <strong>11.4 ms to 0.78 ms</strong> — tensors out of the socket and into a
+shared tmpfs mapping, pipelined a frame deep, and then the one that mattered: a <code>HOST_CACHED</code>
+readback buffer. <code>HOST_VISIBLE|HOST_COHERENT</code> is write-combined on Adreno, so reading the 2.8 MB
+tensor ran at about 400 MB/s. The in-process build paid the identical penalty inside ORT&rsquo;s own read.</p>
+    </div>
+  </div>
+</section>
+<section class="slide slide--appendix"
+         id="s31" data-slide="31" data-num="A25" data-section="appendix-snapdragon" data-appendix
+         role="group" aria-roledescription="slide" aria-label="Slide 31 of 32">
   <div class="slide__inner prose">
     <header class="slide__head">
       <p class="slide__eyebrow">Snapdragon in full</p>
@@ -1624,16 +1708,18 @@ that deleted Q2RTX&rsquo;s pack and unpack compute shaders.</p>
     </header>
     <div class="slide__body">
 <ul>
-<li><strong>Pipeline the NPU one frame behind the GPU.</strong> They are separate units, so the 2.3 ms leaves the critical path entirely — which is what Q2RTX already does.</li>
-<li><strong>Zero-copy dmabuf tensors</strong> remove the ~2.7 ms round trip.</li>
-<li><strong>A cached context binary</strong> kills the ~1 s first-run compile.</li>
+<li><strong>Zero-copy through dmabuf.</strong> <code>AHardwareBuffer</code> is the currency — Vulkan imports and exports it, FastRPC maps dmabuf FDs onto the DSP. It removes the ~2.7 ms GPU transfer <em>and</em> the heap copy QNN&rsquo;s DMA requirement forces today.</li>
+<li><strong>int8 all the way to the shaders.</strong> Arm&rsquo;s pre- and post-process already exchange int8, so the Quantize/Dequantize left at the session boundary — 6.3 M elements in, 3.3 M out, every frame — is pure waste.</li>
+<li><strong>Close the 8–16 ms.</strong> Bisecting the barriers is worth more than any further NPU work: inference is already 2.33 ms of a ~30 ms frame.</li>
+<li><strong>The operator surface is the limit, not the compute.</strong> Style transfer — six times NSS, so ~13 ms if it ran the way NSS does — gets 90–133 ms, and its int8 session fails outright: QNN rejects <code>InstanceNormalization</code> in NHWC, and the architecture has fifteen of them.</li>
+<li><strong>Where this goes:</strong> every title shipping XeSS, FSR or DLSS exposes the same surface — an industry API, not a per-title mod — on silicon that ships in every flagship and sits idle while you play.</li>
 </ul>
     </div>
   </div>
 </section>
 <section class="slide slide--appendix"
-         id="s31" data-slide="31" data-num="A25" data-section="appendix-limits" data-appendix
-         role="group" aria-roledescription="slide" aria-label="Slide 31 of 31">
+         id="s32" data-slide="32" data-num="A26" data-section="appendix-limits" data-appendix
+         role="group" aria-roledescription="slide" aria-label="Slide 32 of 32">
   <div class="slide__inner prose">
     <header class="slide__head">
       
@@ -1780,16 +1866,17 @@ that deleted Q2RTX&rsquo;s pack and unpack compute shaders.</p>
         <h2 class="outline__title">Snapdragon in full</h2>
         <ol class="outline__list">
           <li><button type="button" data-goto="27"><span class="outline__n">A21</span>Four walls, getting NSS onto the NPU</button></li>
-          <li><button type="button" data-goto="28"><span class="outline__n">A22</span>Where the milliseconds went</button></li>
-          <li><button type="button" data-goto="29"><span class="outline__n">A23</span>Why this generalises</button></li>
-          <li><button type="button" data-goto="30"><span class="outline__n">A24</span>Still on the table</button></li>
+          <li><button type="button" data-goto="28"><span class="outline__n">A22</span>61 ms to 2.33 ms</button></li>
+          <li><button type="button" data-goto="29"><span class="outline__n">A23</span>The frame, against native</button></li>
+          <li><button type="button" data-goto="30"><span class="outline__n">A24</span>Out of process, because of one thread</button></li>
+          <li><button type="button" data-goto="31"><span class="outline__n">A25</span>Still on the table</button></li>
         </ol>
       </section>
       
       <section class="outline__group outline__group--appendix">
         <h2 class="outline__title">Limits</h2>
         <ol class="outline__list">
-          <li><button type="button" data-goto="31"><span class="outline__n">A25</span>Limits</button></li>
+          <li><button type="button" data-goto="32"><span class="outline__n">A26</span>Limits</button></li>
         </ol>
       </section>
     </div>
